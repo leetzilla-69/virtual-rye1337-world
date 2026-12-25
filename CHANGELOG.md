@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0, 26 December 2026
+
+The big open world. A city of about 2.9 by 2.2 km with Old Town, Central City, Midtown, Rosewood, Ironworks, Greenfield, an airport, a harbour and a mountain road to a summit lookout. Your own car, traffic, taxis to ride, cars you can take, police chases with wanted stars, five story missions and five kinds of paid job. St Brendan's Church and Kadaloram Temple, both open to walk into. Round radar map, whole-city map with tap-to-route, car radio, engine and siren sound. You see other players drive.
+
 ## 0.1.5, 26 December 2026
 
 Admin, Players: names, last seen, town and login of every player, with Remove and Let back in.

@@ -67,11 +67,12 @@ export function makeMaterials() {
   std('bathTile', .6, { ...sq([196, 216, 214], [240, 240, 236], 14), roughness: .2 });
   std('fabric', .8, { ...surface(S, 64, 2, 15, (x, y, n) => { const w = ((x >> 1) + (y >> 1)) % 2; return tint(255, 255, 255, .84 + w * .1 + n * .1, w * .5 + n * .3); }, 1.2), roughness: 1 });
   for (const [k, c] of Object.entries({ teal: 0x2f6d75, coral: 0xd9654a, mustard: 0xd6a03c, linen: 0xe9e1d2, navy: 0x2f3d55, rose: 0xc98f92 })) std('fab_' + k, .8, { map: M.fabric.map, normalMap: M.fabric.normalMap, color: c, roughness: 1 });
-  plain('white', 0xf3f1ec, .6); plain('dark', 0x24282c, .6); plain('black', 0x0f1113, .35); plain('steel', 0xb9bec2, .32, .85); plain('paintedMetal', 0x2c3a3f, .5, .3); plain('brass', 0xc79a4e, .3, .9);
+  plain('field1', 0x8a8f4a, 1); plain('field2', 0x6f8a3e, 1); plain('white', 0xf3f1ec, .6); plain('dark', 0x24282c, .6); plain('black', 0x0f1113, .35); plain('steel', 0xb9bec2, .32, .85); plain('paintedMetal', 0x2c3a3f, .5, .3); plain('brass', 0xc79a4e, .3, .9);
   plain('stone', 0xd8d2c6, .35); plain('ceramic', 0xfbfaf6, .15); plain('trim', 0xfaf7f0, .6); plain('teal', 0x1f5c66, .55); plain('coral', 0xe4573d, .55); plain('leafDark', 0x3f6b37, .95); plain('soil', 0x4e3a2b, 1); plain('terracotta', 0xb8653f, .9); plain('yellow', 0xe8b23a, .6); plain('rubber', 0x1b1c1e, .9); plain('red', 0xc23b2c, .5); plain('blue', 0x3c6fa3, .5);
   plain('linePaint', 0xf0eee4, .8, 0, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   plain('glass', 0xbfd6da, .06, .1, { transparent: true, opacity: .24, depthWrite: false, envMapIntensity: 1.6 });
   plain('mirror', 0x39474d, .07, .7, { envMapIntensity: 1.5 }); plain('chrome', 0xe6eaec, .12, 1);
+  plain('tail', 0xe01e14, .4, 0, { emissive: 0xc01008, emissiveIntensity: .5 });
   plain('lampOn', 0xfff2d8, .5, 0, { emissive: 0xffdca0, emissiveIntensity: 0 }); plain('ceilLamp', 0xfff7ea, .5, 0, { emissive: 0xfff0d6, emissiveIntensity: 1.4 }); plain('shopLamp', 0xffffff, .5, 0, { emissive: 0xffffff, emissiveIntensity: 1.6 });
   // Curtained windows that switch on in the evening, in two waves
   const curt = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#e8c890'; g.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(120,80,40,${.1 + (i % 2) * .16})`; g.fillRect(i * 8, 0, 4, h); } g.fillStyle = 'rgba(255,240,200,.55)'; g.fillRect(44, 0, 40, h); });

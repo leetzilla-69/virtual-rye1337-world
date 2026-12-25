@@ -29,10 +29,10 @@ export const hash = n => { let x = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b); 
 export const rng = seed => { let i = seed * 7919; return () => hash(i++); };
 
 export const WEATHER = {
-  clear:  { name: 'Clear',      cloud: .22, rain: 0,   fog: .0022, dim: 1,   wind: .3 },
-  cloudy: { name: 'Cloudy',     cloud: .66, rain: 0,   fog: .0034, dim: .66, wind: .5 },
+  clear:  { name: 'Clear',      cloud: .22, rain: 0,   fog: .0013, dim: 1,   wind: .3 },
+  cloudy: { name: 'Cloudy',     cloud: .66, rain: 0,   fog: .0022, dim: .66, wind: .5 },
   fog:    { name: 'Fog',        cloud: .7,  rain: 0,   fog: .017,  dim: .55, wind: .1 },
-  rain:   { name: 'Rain',       cloud: .88, rain: .5,  fog: .0065, dim: .42, wind: .7 },
+  rain:   { name: 'Rain',       cloud: .88, rain: .5,  fog: .005, dim: .42, wind: .7 },
   storm:  { name: 'Thunderstorm', cloud: 1, rain: 1,   fog: .0095, dim: .26, wind: 1 },
 };
 const SLOT = 180; // weather changes at most every 3 game hours
@@ -153,7 +153,7 @@ export function cleanLook(l) {
 export const cleanName = s => (typeof s === 'string' ? s.replace(/[\p{C}]/gu, '').trim().slice(0, 18) : '') || 'Resident';
 export const newPlayer = () => ({
   v: SAVE_VERSION, name: '', look: defaultLook(), money: 120, bag: {}, ledger: [], needs: { food: 62, energy: 92, clean: 70, joy: 60, social: 50 },
-  npc: {}, stats: { cooked: 0, delivered: 0, best: {} }, seen: {}, job: null, settings: { pace: 'relaxed', quality: 'auto', sound: true, sens: 1 }, pos: null, savedAt: 0,
+  npc: {}, stats: { cooked: 0, delivered: 0, best: {} }, seen: {}, job: null, story: 0, settings: { pace: 'relaxed', quality: 'auto', sound: true, sens: 1 }, pos: null, savedAt: 0,
 });
 export const newHome = () => ({ v: SAVE_VERSION, fridge: { eggs: 1, bread: 1, tea: 1 }, dishes: [], furniture: {}, lights: true, tv: false, music: false, savedAt: 0 });
 /** Fills gaps left by older versions, and drops values that cannot be right. */

@@ -44,12 +44,12 @@ export class Environment {
   makeSea() {
     const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), W = [[1, 2, 1], [3, 1, .7], [-2, 3, .6], [5, -3, .35], [4, 6, .3], [-7, 5, .22], [9, 2, .18]];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let a = 0, b = 0; W.forEach(([u, v, k], i) => { const p = Math.cos((x * u + y * v) / N * Math.PI * 2 + i * 1.7) * k; a += p * u * .12; b += p * v * .12; }); const l = 1 / Math.hypot(a, b, 1); im.data.set([(a * l * .5 + .5) * 255, (b * l * .5 + .5) * 255, (l * .5 + .5) * 255, 255], (y * N + x) * 4); }
-    g.putImageData(im, 0, 0); const t = this.seaN = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 60); t.anisotropy = 8;
+    g.putImageData(im, 0, 0); const t = this.seaN = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(420, 90); t.anisotropy = 8;
     const m = this.seaM = new THREE.MeshStandardMaterial({ color: 0x1d6f80, roughness: .12, metalness: .15, normalMap: t, normalScale: new THREE.Vector2(.34, .34), transparent: true, opacity: .93, envMapIntensity: 1.15 });
     const uT = this.seaT = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uT = uT; s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = 'varying vec3 vW;uniform float uT;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       float sh=vW.z-54.2-sin(vW.x*.13+uT*.25)*.7-sin(vW.x*.41)*.35-sin(uT*.7)*.9;float w1=smoothstep(1.3,.0,abs(sh-.4))*(.6+.4*sin(vW.x*3.1+sin(vW.x*.7)*4.));float w2=smoothstep(.7,.0,abs(sh-6.-sin(uT*.5+vW.x*.05)*1.6))*.45;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.68,.66),smoothstep(26.,0.,sh)*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),clamp(w1+w2,0.,.85));diffuseColor.a=mix(diffuseColor.a,.55,smoothstep(9.,0.,sh));if(sh<-.4)discard;`); };
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 460), m); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.22, 282); sea.renderOrder = 1; this.scene.add(sea);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(4200, 900), m); sea.rotation.x = -Math.PI / 2; sea.position.set(30, -.22, 502); sea.renderOrder = 1; this.scene.add(sea);
   }
   makeRain() {
     const n = 2600, P = new Float32Array(n * 6), S = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = hash(i) * 36 - 18, y = hash(i + 9999) * 16, z = hash(i + 55555) * 36 - 18; P.set([x, y, z, x, y, z], i * 6); S[i * 2] = 0; S[i * 2 + 1] = 1; }
