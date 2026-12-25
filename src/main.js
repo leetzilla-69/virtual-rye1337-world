@@ -80,8 +80,9 @@ ctx.act.checkout = () => {
   const r = L.checkout(g.p, g.basket, g.shop, L.dayOf(g.t), g.t, g.town); if (!r.ok) { sfx.bad(); return ui.toast(r.why); } sfx.coin(); net.save('shop', g.shop); g.saveMe(); face(9.9, 11.3); g.emote('reach'); g.emoteT = 1;
   ui.sheet('Receipt', [el('p', { text: `Harvest Lane Market, ${L.clockText(g.t)}` }), ...r.lines.map(([n, q, c]) => el('div', { className: 'line' }, el('span', { text: `${n} × ${q}` }), el('span', { text: 'A$' + c }))), el('div', { className: 'line sum' }, el('span', { text: 'Paid' }), el('span', { text: 'A$' + r.total })), el('button', { className: 'go', text: 'Take the bag', on: () => { ui.close(); g.setWay('Home'); } })]);
 };
+ctx.act.bell = () => { g.emote('reach'); g.emoteT = 1; sfx.bell(); need({ joy: 3 }); };
 ctx.act.quiet = (t, act) => { g.emote(act); g.emoteT = 1.6; need({ joy: 6, energy: 3 }, t); };
-ctx.act.notice = (title, lines, days) => ui.sheet(title, [...lines.map(t => el('p', { text: t })), el('h3', { text: 'Through the year' }), ...days.map(([n, w, t]) => el('div', {}, el('div', { className: 'line' }, el('b', { text: n }), el('span', { text: w })), el('p', { text: t })))]);
+ctx.act.notice = (title, lines, days) => ui.sheet(title, [...lines.map(t => el('p', { text: t })), days.length ? el('h3', { text: 'Through the year' }) : '', ...days.map(([n, w, t]) => el('div', {}, el('div', { className: 'line' }, el('b', { text: n }), el('span', { text: w })), el('p', { text: t })))]);
 g.offRoad = (x, z) => { const d = districtAt(x, z); if (d === 'hills') return !nearPass(x, z, 9); if (!['homes', 'green', 'park', 'old'].includes(d)) return false; const i = Math.round((x - 36) / 100), j = z > -55 ? 0 : Math.round((-z - 10) / 100); return Math.abs(x - VX(i)) > 9 && Math.abs(z - HZ(Math.min(HMAX, j))) > 9; };
 g.busted = fine => { ui.big('Busted', fine ? `You pay a fine of A$${fine}` : 'You had no money, so they made you sweep the yard'); quests.fail('The police caught you.'); Object.assign(pos, { x: 486, z: -311.5, y: .12, r: 0 }); yaw = Math.PI; g.saveMe(); }; g.setYaw = y => { yaw = y; };
 ctx.act.cafe = () => {
@@ -254,7 +255,7 @@ function tick(dt, render = true) {
   // --- doors open for anybody nearby ---
   for (const d of sp.doors) { const near = (x, y, z) => Math.abs(y - d.y) < 1 && (d.axis === 'x' ? Math.abs(x - d.mid) < d.w * .9 + .35 && Math.abs(z - d.at) < 1.35 : Math.abs(z - d.mid) < d.w * .9 + .35 && Math.abs(x - d.at) < 1.35); const w = (g.playing && near(pos.x, pos.y, pos.z)) || npcs.some(n => n.body.root.visible && near(n.x, n.y, n.z)) || [...net.others.values()].some(o => near(o.x, o.y, o.z)); if (w && !d.want && Math.hypot(pos.x - (d.axis === 'x' ? d.mid : d.at), pos.z - (d.axis === 'x' ? d.at : d.mid)) < 9) sfx.open(); d.want = w ? 1 : 0; if (Math.abs(d.open - d.want) > .002) d.set(d.open + (d.want - d.open) * (1 - Math.exp(-dt * 7))); }
   // --- streets, police, jobs ---
-  if (g.mode !== 'title' && g.mode !== 'maker') { const typing2 = ui.open && !g.auto; streets.update(dt, { gas: typing2 ? 0 : -iz, steer: typing2 ? 0 : ix, brake: !typing2 && keys.has('Space') }); g.city.update(pos.x, pos.z); quests.update(dt, L.minuteOf(g.t) >= 1200 || L.minuteOf(g.t) < 300); }
+  if (g.mode !== 'title' && g.mode !== 'maker') { const typing2 = ui.open && !g.auto; streets.update(dt, { gas: typing2 ? 0 : -iz, steer: typing2 ? 0 : ix, brake: !typing2 && keys.has('Space') }); g.city.update(pos.x, pos.z); ctx.temple.update(L.minuteOf(g.t) / 60, dt); quests.update(dt, L.minuteOf(g.t) >= 1200 || L.minuteOf(g.t) < 300); }
   cat.tail.rotation.y = Math.sin(now / 700) * .35; ctx.boats.forEach((b, i) => { b.position.y = -.28 + Math.sin(now / 900 + i * 2) * .07; b.rotation.z = Math.sin(now / 1100 + i) * .04; });
   // --- camera ---
   indoor = g.isIndoors(pos) && (g.playing || g.mode === 'maker'); const port = cam.aspect < .8;

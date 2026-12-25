@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1, 26 December 2026
+
+Kadaloram Temple: the inner shrine doors open in prayer hours (06:00 to 12:00 and 16:00 to 21:00), with a lamp and flowers inside, a place to pray and a bell. Police cars that get stuck are replaced.
+
 ## 0.3.0, 26 December 2026
 
 Two careers with shifts and promotions (IT engineer at Bay Systems, nurse at Bay Clinic). Four homes and five businesses to buy. Harbour Motors sells cars and paint. A bus between ten stops. Fishing from the jetty. Bowling at Bay Lanes. Chess against three neighbours or another player. Voice chat between players, sent directly from device to device. New phone apps: Work, Property, Chess.
