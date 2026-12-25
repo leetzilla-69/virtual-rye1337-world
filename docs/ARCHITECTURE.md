@@ -23,7 +23,8 @@ The brief preferred Unity 6 and allowed another engine for a clear technical adv
 | `world.js`, `home.js`, `shops.js` | Places |
 | `people.js` | Skinned characters and poses |
 | `env.js` | Sky, sun, sea, rain, wet roads, lamp pool |
-| `net.js` | Saving and presence. The only file that knows the platform |
+| `net.js` | Saving and presence, for the rest of the game |
+| `cloud.js` | Supabase version of the online services, used by the website |
 | `ui.js`, `audio.js` | Interface; synthesised sound |
 | `main.js` | Loop, input, camera, player actions |
 
@@ -42,7 +43,7 @@ The brief preferred Unity 6 and allowed another engine for a clear technical adv
 
 | Record | Who can read it | Contents |
 |---|---|---|
-| `data/users/<id>/game` | That player | Character, money, bag, needs, job, friendships, position |
+| `data/users/<id>/game` | Whoever holds that player's key | Character, money, bag, needs, job, friendships, position |
 | `world/home` | Everybody in the world | Fridge, dishes, furniture, lights, TV |
 | `world/shop` | Everybody | Units sold today |
 | `world/clock` | Everybody | Time offset |

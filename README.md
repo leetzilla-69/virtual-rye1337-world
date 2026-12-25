@@ -4,12 +4,16 @@ A life simulation for two people, set in the coastal town of **Aurelia Bay**. It
 
 **Status: version 0.1, Phase 1 playable.** One district of eight exists: the Residential District, with its promenade and beach. Parts of Phase 2 (shared world, presence, chat) work. See [ROADMAP](docs/ROADMAP.md).
 
-## Run it
+## Play online
+
+https://leetzilla-69.github.io/virtual-rye1337-world/ (no account needed). Phone, People, **Invite someone** gives a link to your shared home, for up to four people.
+
+## Run it on your own computer
 
     npm install
     npm start          # http://localhost:8080
 
-Needs Node 20 or later, internet access (Three.js and the font load from a CDN) and a browser with WebGL 2. Run this way the game is single-player and saves on the device. Shared play needs the hosted version ([DEPLOYMENT](docs/DEPLOYMENT.md)).
+Needs Node 20 or later, internet access (Three.js and the font load from a CDN) and a browser with WebGL 2. Run this way the game is single-player and saves on the device.
 
 ## Controls
 

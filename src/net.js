@@ -1,6 +1,7 @@
 // Saving and shared presence. Everything degrades to a local, single-player world when the
 // platform services are missing. The rest of the game only talks to this module.
 import { cleanLook, cleanName } from './logic.js';
+import { cloud } from './cloud.js';
 
 const KEY = 'rye1337.', local = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* private mode: the cloud copy still saves */ } } };
 const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, undefined))]);
@@ -12,7 +13,9 @@ export class Net {
   fire(k, ...a) { this.handlers[k]?.(...a); }
 
   async connect() {
-    const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+    // claude.ai page, our own website, or a local copy with no services at all
+    const here = !location.search.includes('cloud') && /^(localhost|127\.|\[::1\])/.test(location.hostname); let sv = window.claude?.use ? window.claude : null; if (!sv && !here) sv = this.web = await wait(cloud().catch(e => { console.warn('playing offline:', e?.message); return null; }), 8000) || null;
+    const use = n => sv ? sv.use(n).catch(() => null) : Promise.resolve(null);
     const roomP = use('room').then(r => r && this.joinRoom(r));
     const [db, user] = await wait(Promise.all([use('db'), use('user')]), 9000) || [];
     if (db && user) { this.uid = await wait(user.id().catch(() => null), 4000); if (this.uid) { this.db = db; this.paths = { me: `data/users/${this.uid}/game`, home: 'world/home', shop: 'world/shop', clock: 'world/clock' }; } }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1, 25 December 2026
+
+Plays as a public website with no login. Invite links, a link for your other devices, online saving. Male and female characters, facial hair.
+
 ## 0.1.0, 25 December 2026
 
 First playable world: Residential District, flat 1A, Harvest Lane Market, Kopi & Tide, promenade and beach. Shared home, presence and chat.

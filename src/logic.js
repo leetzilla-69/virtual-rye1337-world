@@ -129,6 +129,7 @@ export const boost = (needs, gains) => { for (const n in gains) if (n in needs) 
 
 // ---------- players ----------
 export const LOOKS = {
+  body: ['male', 'female'], beard: ['none', 'stubble', 'moustache', 'beard'],
   skin: ['#f3d0b5', '#e2b08a', '#c98d63', '#a56a43', '#7b4a2e', '#55321f'],
   hair: ['short', 'side', 'curly', 'bob', 'long', 'bun', 'scarf'],
   hairColor: ['#17120f', '#3a241a', '#6b4128', '#a8703a', '#d4b483', '#8a8a8c', '#7c2f2a'],
@@ -138,11 +139,11 @@ export const LOOKS = {
   bottomColor: ['#2b3440', '#4b617a', '#8a7a62', '#efe7d8', '#5a3b3b', '#1a1a1e'],
   shoeColor: ['#f4f1ea', '#2a2a2e', '#a3512f', '#4b617a'],
 };
-export const defaultLook = () => ({ skin: 2, hair: 1, hairColor: 0, eye: 0, top: 0, topColor: 2, bottom: 0, bottomColor: 0, shoeColor: 0, height: 1, build: 1 });
+export const defaultLook = () => ({ body: 0, beard: 0, skin: 2, hair: 1, hairColor: 0, eye: 0, top: 0, topColor: 2, bottom: 0, bottomColor: 0, shoeColor: 0, height: 1, build: 1 });
 /** Everything that arrives from disk or another player goes through here. */
 export function cleanLook(l) {
   const d = defaultLook(), o = {};
-  const list = { skin: 'skin', hair: 'hair', hairColor: 'hairColor', eye: 'eye', top: 'top', topColor: 'topColor', bottom: 'bottom', bottomColor: 'bottomColor', shoeColor: 'shoeColor' };
+  const list = { body: 'body', beard: 'beard', skin: 'skin', hair: 'hair', hairColor: 'hairColor', eye: 'eye', top: 'top', topColor: 'topColor', bottom: 'bottom', bottomColor: 'bottomColor', shoeColor: 'shoeColor' };
   for (const k in list) o[k] = Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < LOOKS[list[k]].length ? l[k] : d[k];
   for (const k of ['height', 'build']) o[k] = Number.isFinite(l?.[k]) ? clamp(l[k], .88, 1.12) : 1;
   return o;
@@ -211,21 +212,21 @@ const WALK = 2.2; // metres per game minute (1.32 m/s in real time)
 // plan: [start hour, node, activity, facing, dx, dz]. "home" hides the person indoors.
 const L = o => ({ ...defaultLook(), ...o });
 export const NPCS = [
-  { id: 'devi', name: 'Devi', role: 'Shopkeeper', look: L({ skin: 3, hair: 4, hairColor: 0, top: 1, topColor: 4, bottom: 0, bottomColor: 0 }),
+  { id: 'devi', name: 'Devi', role: 'Shopkeeper', look: L({ body: 1, skin: 3, hair: 4, hairColor: 0, top: 1, topColor: 4, bottom: 0, bottomColor: 0 }),
     plan: [[6.2, 'mkT', 'work', -1.57], [21.6, 'w2', 'home']], says: ['The spinach came in at dawn. It is still cold from the farm.', 'If you are cooking curry, toast the spices first. My mother swore by it.', 'Mornings are quiet. After six, everyone remembers dinner at once.'] },
   { id: 'wei', name: 'Wei Ming', role: 'Barista', look: L({ skin: 1, hair: 0, hairColor: 0, top: 0, topColor: 5, bottom: 0, bottomColor: 5 }),
     plan: [[6.6, 'cfB', 'work', 3.14], [20.6, 'w7', 'home']], says: ['Kopi with condensed milk, or are you one of the flat white people?', 'On clear evenings the whole promenade turns orange. Go and look.', 'I roast on Tuesdays. You can smell it from the park.'] },
-  { id: 'rosmah', name: 'Auntie Rosmah', role: 'Neighbour at No. 10', look: L({ skin: 2, hair: 6, hairColor: 6, top: 3, topColor: 6, bottom: 2, bottomColor: 4, height: .94, build: 1.08 }),
+  { id: 'rosmah', name: 'Auntie Rosmah', role: 'Neighbour at No. 10', look: L({ body: 1, skin: 2, hair: 6, hairColor: 6, top: 3, topColor: 6, bottom: 2, bottomColor: 4, height: .94, build: 1.08 }),
     plan: [[7, 'p4', 'idle', 1.6], [9, 'mkA', 'browse', 3.14], [10.5, 'w4', 'home'], [16.5, 'p3', 'sit', -1.57, -.58, .42], [19, 'w4', 'home']], says: ['You are the new one in Casuarina Court! Have you eaten?', 'That cat in your lobby belongs to nobody and everybody.', 'Rain by evening, my knees say. My knees are better than the news.'] },
-  { id: 'arjun', name: 'Arjun', role: 'Nurse', look: L({ skin: 4, hair: 0, hairColor: 0, top: 0, topColor: 7, bottom: 0, bottomColor: 1 }),
+  { id: 'arjun', name: 'Arjun', role: 'Nurse', look: L({ beard: 3, skin: 4, hair: 0, hairColor: 0, top: 0, topColor: 7, bottom: 0, bottomColor: 1 }),
     plan: [[6, 's5', 'phone', 3.14], [6.8, 'w0', 'home'], [16, 'cfT', 'drink', 1.2], [17.5, 'b2', 'idle', 0], [19.5, 'w6', 'home']], says: ['Night shift again. The sea helps me reset.', 'If you ever see me asleep on that bench, please wake me before eight.', 'Drink water. That is the medical advice.'] },
-  { id: 'hana', name: 'Hana', role: 'Runner', look: L({ skin: 0, hair: 5, hairColor: 1, top: 0, topColor: 1, bottom: 1, bottomColor: 5, build: .95 }), speed: 1.9,
+  { id: 'hana', name: 'Hana', role: 'Runner', look: L({ body: 1, skin: 0, hair: 5, hairColor: 1, top: 0, topColor: 1, bottom: 1, bottomColor: 5, build: .95 }), speed: 1.9,
     plan: [[6.5, 'b0', 'stretch', 0], [7.2, 'b3', 'stretch', 0], [8, 'w1', 'home'], [17, 'b3', 'stretch', 0], [17.8, 'b0', 'stretch', 0], [18.5, 'p2', 'stretch', 3.14], [19.3, 'w1', 'home']], says: ['Promenade end to end is about ninety metres. I have counted a lot.', 'Do not run straight after the coconut tart. I learned.', 'The wind is always against you on the way home. Always.'] },
   { id: 'mateus', name: 'Mateus', role: 'Student', look: L({ skin: 3, hair: 2, hairColor: 1, top: 2, topColor: 3, bottom: 0, bottomColor: 1 }),
     plan: [[7.5, 's5', 'phone', 3.14], [9, 'w8', 'home'], [14, 'p0', 'phone', 0], [16, 'mkC', 'browse', 1.57], [17.2, 'p5', 'sit', 0, .42, .98], [21, 'w8', 'home']], says: ['I am studying. This is what studying looks like.', 'They say there are lights out on the water some nights.', 'Prawn crackers count as seafood. I will not be taking questions.'] },
-  { id: 'lin', name: 'Uncle Lin', role: 'Retired ferry captain', look: L({ skin: 1, hair: 0, hairColor: 5, top: 1, topColor: 0, bottom: 1, bottomColor: 2, height: .97 }),
+  { id: 'lin', name: 'Uncle Lin', role: 'Retired ferry captain', look: L({ beard: 2, skin: 1, hair: 0, hairColor: 5, top: 1, topColor: 0, bottom: 1, bottomColor: 2, height: .97 }),
     plan: [[6.3, 'p2', 'exercise', 0], [8, 'cfT', 'drink', 0], [10, 'b1', 'idle', 0], [12.5, 'w3', 'home'], [15.5, 'p1', 'sit', 1.57, .68, .42], [18.6, 'b1', 'idle', 0], [20.5, 'w3', 'home']], says: ['Forty years on the harbour ferry. I still wake at the first horn.', 'See the hills? When they look close, rain is coming.', 'One day the ferry will stop at this side again. I have written letters.'] },
-  { id: 'sofia', name: 'Sofia', role: 'Photographer', look: L({ skin: 2, hair: 3, hairColor: 2, top: 1, topColor: 2, bottom: 2, bottomColor: 3 }),
+  { id: 'sofia', name: 'Sofia', role: 'Photographer', look: L({ body: 1, skin: 2, hair: 3, hairColor: 2, top: 1, topColor: 2, bottom: 2, bottomColor: 3 }),
     plan: [[8.5, 'p3', 'photo', -1.57], [11, 'cfT', 'phone', 0], [13, 'w2', 'home'], [17.3, 'b2', 'photo', 0, 2.2], [20, 's6', 'phone', 3.14], [21.2, 'w2', 'home']], says: ['Ten minutes after sunset is better than sunset. Wait for it.', 'I am making a book of every door on this street.', 'Your balcony has the best light on the block. I am only slightly jealous.'] },
 ];
 for (const n of NPCS) n.plan.forEach((s, i) => {

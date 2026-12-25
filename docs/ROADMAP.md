@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 Preparation | Done | None |
 | 1 First playable world | Done | Richer character models |
-| 2 Two players | Partly done | Authoritative server, conflict-safe fridge, friend list, permissions |
+| 2 Two players | Partly done | Server-side rules, conflict-safe fridge, friend list, permissions |
 | 3 Lifestyle | Partly done | More furniture, buying furniture, chess at the café, fishing |
 | 4 City expansion | Not started | Central City, Marina, Entertainment District, driving, buses |
 | 5 Careers and economy | Not started | IT engineer and nurse first, rent, savings, businesses |

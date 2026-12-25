@@ -1,9 +1,13 @@
 # Deployment
 
-The game is static files: `index.html` and `src/`. Any HTTPS static host serves it as single-player.
+**Website:** GitHub Pages, from `.github/workflows/pages.yml`, on every push to `main`. It needs a public repository and Settings, Pages, Source set to GitHub Actions.
 
-Shared play currently uses the page services of a claude.ai artifact (`db`, `user`, `room`). Both players need a Claude account, and the second needs Contributor access to change the shared home.
+**Saving and two-player:** Supabase project `aurelia-bay` (Singapore, Free plan), used by `src/cloud.js`. The schema is in `supabase/migrations`.
 
-Moving to our own backend means replacing `src/net.js` only. A static host cannot run a multiplayer server, so that step adds a Node host and a database ([COSTS](COSTS.md)).
+- There are no accounts. A secret world code opens a shared home and a secret player key is you. The browser keeps both; the database stores only their hashes.
+- Tables are closed to clients. Everything goes through `aurelia_load` and `aurelia_save`, which check the key, the record kind, its size (32 KB) and the four-person limit. The database advisor flags these two as callable without sign-in: that is intended.
+- The key in `cloud.js` is the publishable one and is meant to be public.
 
-Android app (planned): wrap the same files with Capacitor. Windows app (planned): Electron or Tauri.
+**Limits of the free plan:** the database pauses after about a week without use and must be resumed from the dashboard. Live movement is held to six updates a second to stay inside the message allowance.
+
+The same files also run as a claude.ai artifact, using its own services.

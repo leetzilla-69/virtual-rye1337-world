@@ -37,12 +37,15 @@ class Sculpt {
 
 function sculpt(l) {
   const s = new Sculpt(), skin = LOOKS.skin[l.skin], hairC = LOOKS.hairColor[l.hairColor], topC = LOOKS.topColor[l.topColor], botC = LOOKS.bottomColor[l.bottomColor], shoe = LOOKS.shoeColor[l.shoeColor], top = LOOKS.top[l.top], bot = LOOKS.bottom[l.bottom], hair = LOOKS.hair[l.hair];
-  const b = l.build, dark = c => '#' + new THREE.Color(c).multiplyScalar(.72).getHexString(), scarf = hair === 'scarf';
+  const b = l.build, dark = c => '#' + new THREE.Color(c).multiplyScalar(.72).getHexString(), scarf = hair === 'scarf', fem = LOOKS.body[l.body] === 'female', beard = fem ? 'none' : LOOKS.beard[l.beard], slim = fem ? .88 : 1;
   const body = (x, y) => y > 1.44 ? [IX.chest, IX.head, smooth(1.44, 1.52, y)] : [IX.hips, IX.chest, smooth(1.0, 1.2, y)];
   const loose = top === 'hoodie' ? .02 : top === 'blouse' ? .012 : .006;
   // torso
   const hem = top === 'blouse' ? .8 : .87;
-  s.tube([[hem, .181 * b + loose, .132 * b + loose], [.95, .173 * b + loose, .126 * b + loose], [1.06, .142 * b + loose, .106 * b + loose], [1.18, .15 * b + loose, .11 * b + loose], [1.3, .166 * b + loose, .116 * b + loose], [1.37, .174 * b, .102], [1.41, .142, .088], [1.44, .092, .076], [1.46, .066, .063]], topC, body, 18, (x, y) => .88 + .12 * smooth(.85, 1.2, y));
+  const torso = fem
+    ? [[hem, .186 * b + loose, .134 * b + loose], [.95, .178 * b + loose, .13 * b + loose], [1.05, .14 * b + loose, .106 * b + loose], [1.13, .126 * b + loose, .098 * b + loose], [1.21, .138 * b + loose, .11 * b + loose, 0, .008], [1.285, .149 * b + loose, .126 * b + loose, 0, .018], [1.35, .152 * b + loose, .108 * b, 0, .008], [1.4, .13, .084], [1.435, .086, .072], [1.46, .062, .061]]
+    : [[hem, .181 * b + loose, .132 * b + loose], [.95, .173 * b + loose, .126 * b + loose], [1.06, .142 * b + loose, .106 * b + loose], [1.18, .15 * b + loose, .11 * b + loose], [1.3, .166 * b + loose, .116 * b + loose], [1.37, .174 * b, .102], [1.41, .142, .088], [1.44, .092, .076], [1.46, .066, .063]];
+  s.tube(torso, topC, body, 20, (x, y) => .88 + .12 * smooth(.85, 1.2, y));
   s.tube([[1.4, .062, .06], [1.46, .055, .057], [1.5, .052, .056, 0, .004], [1.55, .05, .054, 0, .01]], skin, body, 12);
   if (top === 'shirt') { s.tube([[1.43, .078, .072], [1.475, .068, .068, 0, .004]], dark(topC), body, 14); for (let i = 0; i < 5; i++) s.ball(0, 1.34 - i * .085, .117 * b + loose - (i > 1 ? .004 : 0) + (i === 0 ? -.004 : 0), .006, .006, .004, '#f5f0e6', i < 2 ? IX.chest : IX.hips, 6, 4); }
   if (top === 'hoodie') { s.ball(0, 1.42, -.075, .105, .075, .055, dark(topC), IX.chest, 12, 8); s.ball(0, .98, .118 * b, .085, .05, .022, dark(topC), IX.hips, 10, 6); }
@@ -51,8 +54,8 @@ function sculpt(l) {
   const longSleeve = top !== 'tee';
   for (const [k, sx] of [['L', 1], ['R', -1]]) {
     const A = IX['arm' + k], F = IX['fore' + k], H = IX['hand' + k], w = (x, y) => y > .93 ? [A, F, 1 - smooth(1.06, 1.18, y)] : [F, H, 1 - smooth(.84, .9, y)];
-    const cx = y => sx * (.164 + (1.385 - y) * .1), e = .005 + loose * .7;
-    const R = [[1.418, .018], [1.412, .034], [1.38, .045 * b], [1.32, .049 * b], [1.2, .046 * b], [1.12, .041], [1.02, .039], [.9, .029], [.86, .027]];
+    const cx = y => sx * ((fem ? .149 : .164) + (1.385 - y) * (fem ? .13 : .1)), e = .005 + loose * .7;
+    const R = [[1.418, .018], [1.412, .034], [1.38, .045 * b], [1.32, .049 * b], [1.2, .046 * b], [1.12, .041], [1.02, .039], [.9, .029], [.86, .027]].map(q => [q[0], q[1] * slim]);
     s.tube(R.map(([y, r]) => [y, r, r, cx(y), 0]), skin, w, 10);
     const cut = longSleeve ? .885 : 1.2, S = [[1.424, .002], ...R].filter(q => q[0] > cut).map(([y, r]) => [y, r < .01 ? r : r + e, r < .01 ? r : r + e, cx(y), 0]); const lr = longSleeve ? .034 + e : .05 * b + e + .006; S.push([cut, lr, lr, cx(cut), 0]); S.push([cut + .012, lr - .012, lr - .012, cx(cut), 0]); s.tube(S, topC, w, 12);
     const hx = cx(.82); s.tube([[.88, .024, .028, cx(.88)], [.835, .02, .038, hx], [.79, .018, .04, hx], [.745, .014, .032, hx, .004], [.71, .007, .014, hx, .006]], skin, () => [H], 10); s.ball(hx - sx * .006, .82, .038, .011, .032, .013, skin, H, 6, 6);
@@ -69,13 +72,18 @@ function sculpt(l) {
   if (bot === 'skirt') s.tube([[.98, .148 * b, .11 * b], [.9, .172 * b, .126 * b], [.7, .195 * b, .16 * b], [.48, .215 * b, .185 * b], [.42, .222 * b, .192 * b]], botC, (x, y) => [IX.hips, x > 0 ? IX.legL : IX.legR, (1 - smooth(.6, .95, y)) * smooth(0, .09, Math.abs(x)) * .85], 22, (x, y, z) => .86 + .14 * Math.sin(Math.atan2(z, x) * 11));
   // head
   const HY = 1.602, h = IX.head;
-  s.ball(0, HY, .008, .083, .117, .1, skin, h, 22, 18, (x, y, z) => { const j = smooth(0, .11, -y); return [x * (1 - .3 * j), y, z * (1 - .08 * j) + (y < -.03 && z > 0 ? .008 * j : 0) - (z < 0 ? .03 * j * z / -.1 * -1 : 0)]; });
-  s.ball(0, HY - .02, .108, .011, .02, .014, skin, h, 8, 8); s.ball(0, HY - .03, .113, .014, .009, .011, skin, h, 8, 6); for (const q of [-1, 1]) {
+  s.ball(0, HY, .008, .083, .117, .1, skin, h, 22, 18, (x, y, z) => { const j = smooth(0, .11, -y); return [x * (1 - (fem ? .38 : .27) * j), y, z * (1 - .08 * j) + (y < -.03 && z > 0 ? .008 * j : 0) - (z < 0 ? .03 * j * z / -.1 * -1 : 0)]; });
+  s.ball(0, HY - .02, .108, .011 * slim, .02, .014 * slim, skin, h, 8, 8); s.ball(0, HY - .03, .113, .014 * slim, .009, .011 * slim, skin, h, 8, 6); for (const q of [-1, 1]) {
     if (!scarf) s.ball(q * .083, HY - .008, .002, .01, .024, .015, skin, h, 8, 8);
     s.ball(q * .032, HY + .012, .0885, .0178, .0122, .0098, '#fbf8f2', h, 10, 8); s.ball(q * .0315, HY + .012, .0945, .0094, .0102, .005, LOOKS.eye[l.eye], h, 10, 8); s.ball(q * .0312, HY + .012, .0975, .0046, .0052, .003, '#090706', h, 8, 6); s.ball(q * .029, HY + .0155, .1, .0016, .0016, .0012, '#ffffff', h, 5, 4);
-    s.ball(q * .032, HY + .0225, .0925, .019, .0032, .009, dark(skin), h, 10, 6); s.ball(q * .033, HY + .042, .0915, .0185, .0032, .006, scarf ? '#2a1a12' : dark(hairC), h, 10, 6);
+    s.ball(q * .032, HY + .0225, .0925, .019, .0032, .009, fem ? '#1d1310' : dark(skin), h, 10, 6); if (fem) s.ball(q * .0495, HY + .0215, .086, .0055, .0022, .006, '#1d1310', h, 6, 4); s.ball(q * .033, HY + .042, .0915, .0185, fem ? .0022 : .0042, .006, scarf ? '#2a1a12' : dark(hairC), h, 10, 6);
   }
-  const lip = '#' + new THREE.Color(skin).lerp(new THREE.Color('#a8433c'), .45).getHexString(); s.ball(0, HY - .0575, .0955, .0205, .0042, .0075, lip, h, 10, 6); s.ball(0, HY - .064, .0955, .017, .0052, .0075, lip, h, 10, 6);
+  const lip = '#' + new THREE.Color(skin).lerp(new THREE.Color(fem ? '#b03a40' : '#a8433c'), fem ? .6 : .32).getHexString(); s.ball(0, HY - .0575, .0955, .0205, .0042, .0075, lip, h, 10, 6); s.ball(0, HY - .064, .0955, .017, .0052, .0075, lip, h, 10, 6);
+  if (beard !== 'none') {
+    const bc = beard === 'stubble' ? '#' + new THREE.Color(skin).lerp(new THREE.Color(hairC), .38).getHexString() : hairC, t = beard === 'beard' ? .009 : beard === 'stubble' ? .0022 : 0;
+    if (t) s.ball(0, HY, .008, .083 + t, .117 + t, .1 + t, bc, h, 30, 24, (x, y, z) => { const j = smooth(0, .11, -y), line = -.032 - .03 * smooth(.03, .06, z) * (1 - smooth(.03, .06, Math.abs(x))) , keep = y < line && z > -.03 && !(Math.abs(x) < .024 && y > -.071 && z > .05), k = keep ? 1 : .6; return [x * (1 - .27 * j) * k, y * k, (z * (1 - .08 * j) + (y < -.03 && z > 0 ? .008 * j : 0)) * k]; });
+    if (beard !== 'stubble') for (const q of [-1, 1]) s.ball(q * .013, HY - .047, .1, .017, .0055, .009, hairC, h, 10, 6);
+  }
   // hair: a shell pulled inside the head where the face shows
   const shell = (rx, ry, rz, line, side, color = hairC, rough = 0) => s.ball(0, HY + .014, -.004, rx, ry, rz, color, h, 30, 22, (x, y, z) => { const yy = y / ry, face = z > .012 && yy < line + Math.abs(x / rx) * .12, nape = yy < side; if (face || nape) return [x * .6, y * .6, z * .6]; const k = 1 + rough * (Math.sin(x * 190) * Math.cos(z * 170 + y * 120)); return [x * k, y * k, z * k]; });
   if (hair === 'short') shell(.09, .117, .108, .5, -.42, hairC, .012);
