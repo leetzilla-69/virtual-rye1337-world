@@ -7,7 +7,7 @@ const helpers = () => ev(() => {
   window.useIt = re => { game.tick(.01, false); const o = game.ui.plist.find(q => re.test(q.label)); if (!o) return 'no prompt, saw: ' + game.ui.plist.map(q => q.label).join(' | '); o.act(); return 'used'; };
   window.press = (sel, re) => { const b = [...document.querySelectorAll(sel + ' button')].find(q => re.test(q.textContent) && !q.disabled); if (!b) return 'no button ' + re; b.click(); return 'used'; };
   window.plus = name => { const r = [...document.querySelectorAll('#sheet .item')].find(q => q.textContent.startsWith(name)); r.querySelector('[aria-label=More]').click(); };
-}); await helpers();
+}); await helpers(); await p.evaluate(() => { game.calm = true; }); // cars run on real time, the test does not
 const go = async (...pts) => assert.equal(await ev(q => walk(q), pts), 'there'), use = async re => assert.equal(await ev(s => useIt(new RegExp(s)), re), 'used'), press = async (s, re) => assert.equal(await ev(([s, r]) => press(s, new RegExp(r)), [s, re]), 'used'), get = f => ev(f);
 
 await p.click('#play'); await p.fill('#mkName', 'Rye'); await p.click('#maker .end button'); await ev(() => { game.debugW = 'clear'; game.debugT = 9 * 60 - game.L.minuteOf(game.t); }); await run(10); assert.equal(await get(() => game.p.name), 'Rye'); log('made a character and woke up');
