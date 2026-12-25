@@ -103,10 +103,17 @@ const sin = Math.sin, abs = Math.abs;
 const POSE = {
   idle: t => ({ chest: [.02 + sin(t * 1.6) * .012, 0, 0], head: [0, sin(t * .37) * .16, 0], armL: [sin(t * 1.6) * .02, 0, .09], armR: [sin(t * 1.6 + 1) * .02, 0, -.09] }),
   sit: t => ({ ...SIT, head: [0, sin(t * .4) * .18, 0] }),
+  ride: t => ({ ...SIT, head: [.02, sin(t * .3) * .2, 0] }),
   sitdrink: t => { const k = Math.max(0, sin(t * .8)); return { ...SIT, armR: [-.55 - k * .75, 0, -.1], foreR: [-1.2 - k * .95, -.3, 0], head: [-k * .12, 0, 0] }; },
   eat: t => { const k = .5 + .5 * sin(t * 2.6); return { ...SIT, chest: [.1, 0, 0], armR: [-.6 - k * .35, 0, -.12], foreR: [-1.1 - k * 1, -.35, 0], armL: [-.7, 0, .14], foreL: [-.85, .3, 0], head: [.12 - k * .08, 0, 0] }; },
   drink: t => { const k = Math.max(0, sin(t * .9)); return { armR: [-.35 - k * .9, 0, -.12], foreR: [-1.35 - k * .8, -.3, 0], head: [-k * .14, sin(t * .3) * .15, 0] }; },
   lie: t => ({ armL: [-.15, 0, .2], armR: [-.9, 0, -.12], foreR: [-1.4, -.4, 0], legR: [-.12, 0, 0], shinR: [.25, 0, 0], chest: [sin(t * 1.1) * .02, 0, 0] }),
+  type: t => ({ ...SIT, chest: [.05, 0, 0], head: [.08, sin(t * .23) * .22, 0], armL: [-.62, 0, .1], armR: [-.62 + Math.max(0, sin(t * .31)) * .06, -.05, -.1], foreL: [-.95 + sin(t * 9) * .045, .22, 0], foreR: [-.95 + sin(t * 8.1 + 1) * .05, -.22 - Math.max(0, sin(t * .5)) * .25, 0] }),
+  sittalk: t => { const k = Math.max(0, sin(t * .43)); return { ...SIT, head: [sin(t * 1.9) * .05 * k, sin(t * .37) * .5, 0], armR: [-.55 - k * .25, 0, -.14], foreR: [-1 - k * (.5 + sin(t * 4) * .2), -.2, 0] }; },
+  sitphone: t => ({ ...SIT, head: [.02, .12, -.14], armR: [-.75, 0, -.28], foreR: [-2.15, -.35, 0], armL: [-.6, 0, .1], foreL: [-.95 + sin(t * 3) * .05, .3, 0] }),
+  write: t => ({ chest: [.08, 0, 0], head: [.35, 0, 0], armL: [-.5, 0, .1], foreL: [-1.25, .5, 0], armR: [-.55, 0, -.05], foreR: [-1.35 + sin(t * 5) * .06, -.45 + sin(t * 2.3) * .08, 0] }),
+  push: t => ({ chest: [.08, 0, 0], armL: [-.75, 0, .08], armR: [-.75, 0, -.08], foreL: [-.55, 0, 0], foreR: [-.55, 0, 0] }),
+  sitbed: t => ({ ...SIT, chest: [.02, 0, 0], head: [0, sin(t * .3) * .35, 0], armL: [-.25, 0, .16], armR: [-.25, 0, -.16], foreL: [-.6, .2, 0], foreR: [-.6, -.2, 0] }),
   chop: t => { const k = abs(sin(t * 7)); return { chest: [.18, 0, 0], head: [.32, 0, 0], armR: [-.55 - k * .22, 0, -.14], foreR: [-1.15 - k * .2, -.25, 0], armL: [-.6, 0, .08], foreL: [-1.1, .45, 0] }; },
   stir: t => ({ chest: [.12, 0, 0], head: [.3, 0, 0], armR: [-.75 + sin(t * 4) * .09, 0, -.12 + sin(t * 4 + 1.57) * .1], foreR: [-1.05, -.2, 0], armL: [-.35, 0, .3], foreL: [-1.3, .7, 0] }),
   work: t => ({ chest: [.06, 0, 0], head: [.1, sin(t * .5) * .3, 0], armR: [-.6 + sin(t * 1.4) * .12, sin(t * .7) * .2, -.1], foreR: [-1 + sin(t * 1.9) * .15, 0, 0], armL: [-.55, 0, .1], foreL: [-1, .2, 0] }),
@@ -136,10 +143,10 @@ export class Person {
   /** seat = height of the seat above the feet when sitting */
   update(dt, act, speed, seat = .45) {
     this.t += dt; this.speed += (speed - this.speed) * Math.min(1, dt * 10); const v = this.speed, t = this.t, b = this.b; let P, y = 0, k = 1 - Math.exp(-dt * 11);
-    const sitting = act === 'sit' || act === 'eat' || act === 'sitdrink';
+    const sitting = act === 'sit' || act === 'eat' || act === 'type' || act === 'ride' || act?.startsWith('sit');
     if (v > .15) {
       const run = smooth(2.2, 4.4, v), stride = 1.35 + run * 1.15; this.phase += v / this.look.height * dt / stride * Math.PI * 2; const a = this.phase, S = sin(a), C = Math.cos(a), amp = (.46 + run * .28) * smooth(.1, 1.1, v), knee = s => Math.max(0, s) * (.95 + run * .75) + .1 + run * .2;
-      const hold = act === 'carry' || act === 'drink';
+      const hold = act === 'carry' || act === 'drink' || act === 'push';
       P = { hips: [run * .1, S * -.07, C * .025], chest: [.03 + run * .1, S * .16, 0], head: [-run * .1, -S * .08, 0], legL: [-S * amp - run * .12, 0, 0], legR: [S * amp - run * .12, 0, 0], shinL: [knee(C), 0, 0], shinR: [knee(-C), 0, 0], footL: [S * .22 - .05, 0, 0], footR: [-S * .22 - .05, 0, 0], armL: [S * amp * .85, 0, .1], armR: [-S * amp * .85, 0, -.1], foreL: [-.25 - run * 1.15, 0, 0], foreR: [-.25 - run * 1.15, 0, 0] };
       if (hold) { P.armL = [-.45, 0, .12]; P.foreL = [-1.05, .2, 0]; P.armR = [-.45, 0, -.12]; P.foreR = [-1.05, -.2, 0]; } y = abs(C) * (.022 + run * .05) - .03 - run * .03; k = 1 - Math.exp(-dt * 22);
     } else { P = (POSE[act] || POSE.idle)(t); y = DROP[act] || 0; if (sitting) y = seat / this.look.height - .85; }

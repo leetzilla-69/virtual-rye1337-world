@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0, 26 December 2026
+
+Bay Systems is a building you walk into: three floors, lift and stairs, reception with badges, five IT departments, monitoring walls, two meeting rooms, café, pantry, workshop, server room with ten live racks. 21 named employees keep working days. Twelve kinds of ticket are investigated and fixed at the right place. Eight career steps and eight specialities. Closed tickets and shared screens reach other players.
+
 ## 0.4.0, 26 December 2026
 
 Three more careers: chef, teacher, mechanic. Calendar app with festivals on their real dates and daily gatherings at the church and the temple. Thirty lanterns to find. Goals app. The website now loads new releases by itself instead of keeping an old copy. `docs/PLAN_CHECK.md` compares the game with the original plan.

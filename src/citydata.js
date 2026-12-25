@@ -34,6 +34,9 @@ export const spline = (pts, n = 14) => { const o = [], q = (a, b, c, d, t) => .5
 export const PASSLINE = spline(PASS);
 export const nearPass = (x, z, r) => PASSLINE.some(p => Math.abs(p[0] - x) < r && Math.abs(p[1] - z) < r);
 
+/** Blocks kept free for buildings you can walk through: Bay Systems and Bay Hospital. */
+export const RESERVED = [[5, 1], [6, 1]];
+
 // ---------- buildings ----------
 // {x,z,w,d,h,y, floor, bay, style, color}. style: 0 punched windows, 1 glass tower, 2 warehouse, 3 house
 export function makeBuildings() {
@@ -41,6 +44,7 @@ export function makeBuildings() {
   const stone = [0xd9cfbf, 0xc7b8a2, 0xe6dfd2, 0xb79f8a, 0xa8b0b2, 0xcaa48c, 0x9fb0a8, 0xd8c39a], glass = [0x5f7f8f, 0x46646f, 0x6f8a94, 0x3f5560, 0x7a8f8a], pastel = [0xf1e7d6, 0xe2a48c, 0xb3bf9f, 0xa9c2cc, 0xecd49a, 0xf4f2ec, 0xd8b7a8], shed = [0x8d9aa0, 0xa9715a, 0x6f8478, 0xb7b1a2, 0x5d6f7c];
   for (let i = VMIN; i < VMAX; i++) for (let j = 0; j < HMAX; j++) {
     const t = blockType(i, j), b = blockRect(i, j), r = rng(i * 131 + j * 17 + 9001), pick = a => a[Math.floor(r() * a.length)], cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, W = b.x1 - b.x0, D = b.z1 - b.z0;
+    if (RESERVED.some(q => q[0] === i && q[1] === j)) continue;
     if (t === 'centre') {
       const k = Math.max(0, 1 - Math.hypot(i - 5.5, j - 2) / 4.2); if (r() < .16 + k * .2) { const w = 40 + r() * 16, h = 60 + k * 90 + r() * 30; add(cx, cz, W - 10, D - 10, 9, 4.5, 4, 0, pick(stone)); add(cx, cz, w, w * .86, h, 3.6, 1.8, 1, pick(glass), 9.1); add(cx, cz, w * .6, w * .5, h * .16, 3.6, 1.8, 1, pick(glass), 9.1 + h); }
       else for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const h = 16 + k * 60 * (.4 + r()) + r() * 18, gl = r() < .4 + k * .2, w = W / 2 - 6 - r() * 7, d = D / 2 - 6 - r() * 7; add(cx + sx * (W / 2 - 4 - w / 2), cz + sz * (D / 2 - 4 - d / 2), w, d, h, 3.5, gl ? 1.9 : 3.2, gl ? 1 : 0, pick(gl ? glass : stone)); if (h > 42 && r() < .6) add(cx + sx * (W / 2 - 4 - w / 2), cz + sz * (D / 2 - 4 - d / 2), w * .62, d * .62, h * .3, 3.5, 2.4, gl ? 1 : 0, pick(stone), h + .12); }
