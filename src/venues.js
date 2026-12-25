@@ -3,7 +3,7 @@ import * as F from './life.js'; import * as X from './chess.js'; import { makeBu
 
 // [id, name on the sign, x, z near the wall, kind, colour]
 export const SITES = [
-  ['nurse', 'Bay Clinic', 612, -99, 'job', '#1d6f8a'], ['chef', 'Marina Kitchen', 460, 14, 'job', '#a8432f'], ['teacher', 'Rosewood School', -330, -525, 'job', '#3f6b8a'], ['mechanic', 'Pit Stop Motors', -640, -325, 'job', '#4a4f55'], ['dealer', 'Harbour Motors', 350, -123, 'dealer', '#e4573d'], ['lanes', 'Bay Lanes', 760, -723, 'bowl', '#6a3a78'], ['chess', 'Park Chess Club', 610, -423, 'chess', '#23323a'],
+  ['chef', 'Marina Kitchen', 460, 14, 'job', '#a8432f'], ['teacher', 'Rosewood School', -330, -525, 'job', '#3f6b8a'], ['mechanic', 'Pit Stop Motors', -640, -325, 'job', '#4a4f55'], ['dealer', 'Harbour Motors', 350, -123, 'dealer', '#e4573d'], ['lanes', 'Bay Lanes', 760, -723, 'bowl', '#6a3a78'], ['chess', 'Park Chess Club', 610, -423, 'chess', '#23323a'],
   ['flat', 'Marina flat', 262, 14, 'own', '#2c6e4f'], ['house', 'Rosewood house', -254, -425, 'own', '#2c6e4f'], ['loft', 'Central loft', 660, -323, 'own', '#2c6e4f'], ['cabin', 'Greenfield farmhouse', -5, -872, 'own', '#2c6e4f'],
   ['wash', 'Shine Car Wash', 860, -223, 'own', '#1f7f8c'], ['truck', 'Satay truck', 455, -223, 'own', '#b8653f'], ['garage', 'Ironworks Garage', -510, -225, 'own', '#3c4a50'], ['hotel', 'Hotel Aurelia', 390, 14, 'own', '#8a6a2c'],
 ];

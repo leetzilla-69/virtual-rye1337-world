@@ -68,3 +68,7 @@ Every record carries a version and passes through `migrate()`, which repairs bad
 | `src/venues.js` | City doors, their screens, buses, and voice chat. |
 
 Traffic, police and passers-by run on each device and are not shared. Money is checked on the device, not by a server, so a determined player can cheat in their own town.
+
+## Walk-in workplaces (0.5 and later)
+
+`src/site.js` holds the building system: floors, walls, doors with locks, lift, stairs, and a walking grid made from the real walls and furniture. `Crowd` draws the nearest people from a shared pool. `src/itsim.js` and `src/hossim.js` are rules without any drawing: staff days, tickets, racks, patients, vital signs, bells. All of them are functions of the shared clock, so every player sees the same people without sending them over the network. Only what a player changes is sent. `src/office.js` and `src/hospital.js` are the floor plans and screens. A new department needs: rooms and named spots in the floor plan, staff in the rules file, and its tasks.

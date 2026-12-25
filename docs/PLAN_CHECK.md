@@ -1,6 +1,6 @@
 # The original plan, checked line by line
 
-Checked on 26 December 2026 against version 0.4.0. "Partly" means some of it can be played today.
+Checked on 26 December 2026 against version 0.6.0. "Partly" means some of it can be played today.
 
 | Plan section | State | In the game | Still missing |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Checked on 26 December 2026 against version 0.4.0. "Partly" means some of it can
 | 5 Multiplayer | Partly | Up to four in a town, invite codes, email login, chat, voice, hugs, shared home, ride together, two-player chess, admin removal | A server that decides money and items, friend list, permissions |
 | 6 Homes | Partly | Furnished apartment, move and turn furniture, TV, music, shower, bed; four homes to buy | Rooms inside bought homes, renting, buying furniture, garage, garden |
 | 7 Shopping and cooking | Partly | Supermarket with stock, basket and receipt, café, recipes with cooking steps | Clothes, furniture and electronics shops, restaurants, online shopping |
-| 8 Careers | Partly | IT engineer, nurse, chef, teacher, mechanic with cases, pay and promotion; taxi, courier and parcel jobs; five businesses | Doctor, police, firefighter and others, workplaces you can walk through, staff and stock in businesses |
+| 8 Careers | Partly | IT engineer and nurse in walk-in workplaces (section 36 below); chef, teacher, mechanic with cases, pay and promotion; taxi, courier and parcel jobs; five businesses | Doctor, police, firefighter and others, walk-in workplaces for the other jobs, staff and stock in businesses |
 | 9 Townspeople | Partly | Eight neighbours with routines, AI talk and memory; passers-by and traffic | Named people in other districts, receptionists, shop staff across the city |
 | 10 Church and temple | Mostly | Both can be entered, opening hours, daily gatherings, notice boards, calendar with Christmas, Easter, Pongal, Thaipusam, Deepavali | Review by people of both faiths, decorations for each festival, community hall |
 | 11 Transport | Partly | Cars, dealer, paint, traffic, taxis, police, bus stops, passengers | Motorbikes, bicycles, trains, boats, a bus you see, fuel, repairs |
@@ -24,5 +24,30 @@ Checked on 26 December 2026 against version 0.4.0. "Partly" means some of it can
 | 20 Platforms | Partly | Runs in the browser on Windows and Android with touch controls | Installable Windows and Android apps, controller support |
 | 22 Saving | Mostly | Automatic, on the server and the device, versioned | Scheduled backups (not on the free plan) |
 | 24 to 28 Working method | Mostly | Repository, tests, automatic checks and release, ten documents | Windows and Android build pipelines |
+
+## Section 36: IT office and hospital
+
+| Part | State | Works | Not built yet |
+|---|---|---|---|
+| A1 Reception | Done | Receptionist, badge, visitor pass, gates, guard, directory | |
+| A2 Departments | Done | Desktop, system, network, security, application support, management, each with staff and own area | |
+| A3 Server room | Done | Ten racks with live states, repairs, cooling, UPS, tape library, card lock | CCTV |
+| A4 Tickets | Done | Twelve kinds, three levels, found, fixed, tested and closed at the right place | More kinds |
+| A5 Staff | Mostly | 21 people with names, jobs, desks, breaks, lunch, visits, night shift | Friendships that change |
+| A6 Meetings | Mostly | Two rooms, two daily meetings, booking, shared big screen | Video calls, more scenarios |
+| A7 Facilities | Mostly | HR, finance, training, pantry, cafe, quiet room, lounge, restrooms, parking | Outdoor smoking area |
+| A8 Career | Done | Eight steps, eight specialities | |
+| B1, B2 Entrance, lobby | Done | Ambulance bay, drop-off, registration, queue board, kiosk | Security check |
+| B3 Emergency | Mostly | Triage, five bays, resuscitation room, ambulances, doctors, nurses | Examination rooms, investigations |
+| B4, B5 Ward and station | Done | Twelve beds, call bells, status board, records, supplies | Patient bathrooms |
+| B6 Nurse gameplay | Mostly | Eight kinds of task | Bed making, helping patients walk |
+| B7 Staff | Partly | Doctors, surgeon, nurses, pharmacist, physiotherapist, porter, paramedics, assistant, cleaner, guards, clerks | Radiographer, laboratory staff, specialists |
+| B8 to B12 Departments | Partly | Emergency, general ward, pharmacy | Intensive care, theatres, recovery, maternity, children, newborns, outpatients, radiology, laboratory, and the others |
+| B13 Patients | Mostly | Names, history, vital signs over time, beds, recovery, getting worse, going home | Follow-up visits |
+| B14 to B16 Visitors, ambulances, shifts | Done | | |
+| B17 Career | Mostly | Seven steps, two areas | Areas for the missing departments |
+| C Shared world | Partly | Same patients, staff and tickets for all players, shared task lists, job status | Server that decides, offline work options |
+
+The upper hospital storeys are not open. They will be opened floor by floor when their departments work.
 
 Changes from the plan, on purpose: the game runs in a browser instead of Unity, because Unity could not be installed or licensed in the build environment and the owner asked for a website. The repository is public because free website hosting needs it, with the owner's agreement.

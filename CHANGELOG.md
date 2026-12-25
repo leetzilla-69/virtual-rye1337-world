@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0, 26 December 2026
+
+Bay Hospital is a building you walk into: lobby and registration, triage, emergency department with five bays and a resuscitation room, pharmacy, staff room, and a full ward with twelve beds, nursing station, medicine room and visitor lounge. Patients arrive on foot or by ambulance, wait, are triaged and treated, move to the ward with a porter, eat, recover, sometimes get worse, and go home. 24 staff work three shifts, visitors come in visiting hours. Nursing work: handover, wristbands, observations, medicine checks, call bells, meals, triage, discharge. Seven career steps. Finished tasks reach other players. All people and medicines are invented.
+
 ## 0.5.0, 26 December 2026
 
 Bay Systems is a building you walk into: three floors, lift and stairs, reception with badges, five IT departments, monitoring walls, two meeting rooms, café, pantry, workshop, server room with ten live racks. 21 named employees keep working days. Twelve kinds of ticket are investigated and fixed at the right place. Eight career steps and eight specialities. Closed tickets and shared screens reach other players.

@@ -114,6 +114,7 @@ const POSE = {
   write: t => ({ chest: [.08, 0, 0], head: [.35, 0, 0], armL: [-.5, 0, .1], foreL: [-1.25, .5, 0], armR: [-.55, 0, -.05], foreR: [-1.35 + sin(t * 5) * .06, -.45 + sin(t * 2.3) * .08, 0] }),
   push: t => ({ chest: [.08, 0, 0], armL: [-.75, 0, .08], armR: [-.75, 0, -.08], foreL: [-.55, 0, 0], foreR: [-.55, 0, 0] }),
   sitbed: t => ({ ...SIT, chest: [.02, 0, 0], head: [0, sin(t * .3) * .35, 0], armL: [-.25, 0, .16], armR: [-.25, 0, -.16], foreL: [-.6, .2, 0], foreR: [-.6, -.2, 0] }),
+  rest: t => ({ armL: [-.05, 0, .16], armR: [-.05, 0, -.16], foreL: [-.35, .5, 0], foreR: [-.35, -.5, 0], head: [.18, sin(t * .2) * .3, 0], chest: [sin(t * 1.1) * .02, 0, 0] }),
   chop: t => { const k = abs(sin(t * 7)); return { chest: [.18, 0, 0], head: [.32, 0, 0], armR: [-.55 - k * .22, 0, -.14], foreR: [-1.15 - k * .2, -.25, 0], armL: [-.6, 0, .08], foreL: [-1.1, .45, 0] }; },
   stir: t => ({ chest: [.12, 0, 0], head: [.3, 0, 0], armR: [-.75 + sin(t * 4) * .09, 0, -.12 + sin(t * 4 + 1.57) * .1], foreR: [-1.05, -.2, 0], armL: [-.35, 0, .3], foreL: [-1.3, .7, 0] }),
   work: t => ({ chest: [.06, 0, 0], head: [.1, sin(t * .5) * .3, 0], armR: [-.6 + sin(t * 1.4) * .12, sin(t * .7) * .2, -.1], foreR: [-1 + sin(t * 1.9) * .15, 0, 0], armL: [-.55, 0, .1], foreL: [-1, .2, 0] }),
@@ -152,6 +153,6 @@ export class Person {
     } else { P = (POSE[act] || POSE.idle)(t); y = DROP[act] || 0; if (sitting) y = seat / this.look.height - .85; }
     for (const n in Z) { const r = P[n] || Z[n], q = b[n].rotation; q.x += (r[0] - q.x) * k; q.y += (r[1] - q.y) * k; q.z += (r[2] - q.z) * k; }
     const hp = b.hips.position; hp.y += (.95 + y - hp.y) * k;
-    const lie = act === 'lie' && v < .15; this.mesh.rotation.x += ((lie ? -Math.PI / 2 : 0) - this.mesh.rotation.x) * k; this.mesh.position.y += ((lie ? seat + .12 : 0) - this.mesh.position.y) * k; this.mesh.position.z += ((lie ? .85 : 0) - this.mesh.position.z) * k;
+    const lie = (act === 'lie' || act === 'rest') && v < .15; this.mesh.rotation.x += ((lie ? -Math.PI / 2 : 0) - this.mesh.rotation.x) * k; this.mesh.position.y += ((lie ? seat + .12 : 0) - this.mesh.position.y) * k; this.mesh.position.z += ((lie ? .85 : 0) - this.mesh.position.z) * k;
   }
 }

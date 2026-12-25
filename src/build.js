@@ -62,6 +62,7 @@ export function makeMaterials() {
   std('teak', 1.6, { ...plank(142, 88, 54, 10), roughness: .6 });
   std('deck', 1.6, { ...plank(172, 148, 120, 11), roughness: .85 });
   std('walnut', 1.4, { ...plank(104, 68, 46, 12), roughness: .5 });
+  std('vinyl', 3, { ...surface(S, 40, 3, 21, (x, y, n, i) => tint(204, 218, 214, .93 + n * .07 + hash(i) * .03, n), .5), roughness: .35 });
   const sq = (c, g, n0) => surface(S, 12, 3, n0, (x, y, n) => { const e = Math.min(x % 128, y % 128); return tint(...(e < 2 ? g : c), .94 + n * .1, e < 2 ? 0 : 1); }, 1.6);
   std('shopTile', 1.6, { ...sq([226, 224, 216], [176, 172, 164], 13), roughness: .28 });
   std('bathTile', .6, { ...sq([196, 216, 214], [240, 240, 236], 14), roughness: .2 });
