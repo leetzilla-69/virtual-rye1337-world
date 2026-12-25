@@ -20,7 +20,8 @@ export async function cloud(client) {
   if (session) for (let i = 0; i < 2 && !account; i++) { const { data: a, error } = await client.rpc('aurelia_account', { p_world: world, p_player: player, p_join: joined }); if (error) break; if (a.taken) { player = fresh(); continue; } ({ world, player } = a); put('world', world); put('player', player); account = { email: a.email, admin: a.admin === true }; }
   const back = location.origin + location.pathname, act = async f => { try { const { error } = await f(); return error ? error.message || 'That did not work.' : null; } catch { return 'No connection. Try again.'; } };
   const auth = client.auth && {
-    signIn: (email, password) => act(() => client.auth.signInWithPassword({ email, password })), signUp: (email, password) => act(() => client.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { player, world } } })),
+    signIn: (email, password) => act(() => client.auth.signInWithPassword({ email, password })), // An address that already has an account comes back with no identities, and no email is sent.
+    signUp: (email, password) => act(async () => { const r = await client.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { player, world } } }); return !r.error && r.data?.user?.identities?.length === 0 ? { error: { message: 'already registered' } } : r; }),
     forgot: email => act(() => client.auth.resetPasswordForEmail(email, { redirectTo: back })), setPassword: password => act(() => client.auth.updateUser({ password })),
     signOut: async () => { await act(() => client.auth.signOut({ scope: 'local' })); try { for (const k of Object.keys(localStorage)) if (k.startsWith('rye1337.')) localStorage.removeItem(k); } catch { /* nothing stored */ } location.reload(); },
     admin: async (what, text = null, on = null) => { const { data, error } = await client.rpc('aurelia_admin', { p_do: what, p_text: text, p_on: on }); return error ? null : data; } };
