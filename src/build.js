@@ -175,7 +175,7 @@ export function door(sp, scene, o) {
   if (axis === 'z') piv.rotation.y = -Math.PI / 2; const base = piv.rotation.y; piv.add(b.group());
   const pos = kind === 'slide' ? (a + z) / 2 : a; axis === 'x' ? piv.position.set(pos, y, at) : piv.position.set(at, y, pos); scene.add(piv);
   const d = { axis, at, mid: (a + z) / 2, y, w, open: 0, solid: axis === 'x' ? sp.solid((a + z) / 2, y, at, w, h, .1) : sp.solid(at, y, (a + z) / 2, .1, h, w), want: 0,
-    set(k) { this.open = k; this.solid.off = k > .35; if (kind === 'slide') { const u = pos + dir * k * w * .95; axis === 'x' ? piv.position.x = u : piv.position.z = u; } else piv.rotation.y = base + dir * k * 1.5; } };
+    set(k) { this.open = k; this.solid.off = k > .35 && !this.shut; if (kind === 'slide') { const u = pos + dir * k * w * .95; axis === 'x' ? piv.position.x = u : piv.position.z = u; } else piv.rotation.y = base + dir * k * 1.5; } };
   sp.doors.push(d); return d;
 }
 
