@@ -8,6 +8,8 @@
 - Tables are closed to clients. Everything goes through `aurelia_load` and `aurelia_save`, which check the key, the record kind, its size (32 KB) and the four-person limit. The database advisor flags these two as callable without sign-in: that is intended.
 - The key in `cloud.js` is the publishable one and is meant to be public.
 
+**AI town:** edge function `town`, model `gemini-3.5-flash-lite`. It needs the secret `GEMINI_API_KEY` (Supabase, Edge Functions, Secrets). Daily limits live in `aurelia_ai_gate`: 80 replies a player, 380 in total, 100 town plans. Google may use free-tier text to improve its products, so the game tells players not to share private details.
+
 **Limits of the free plan:** the database pauses after about a week without use and must be resumed from the dashboard. Live movement is held to six updates a second to stay inside the message allowance.
 
 The same files also run as a claude.ai artifact, using its own services.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2, 25 December 2026
+
+AI town: neighbours answer free text, remember players and can follow or guide them. A daily plan sets news, one event, a market special and an errand. Without an AI key a built-in plan is used.
+
 ## 0.1.1, 25 December 2026
 
 Plays as a public website with no login. Invite links, a link for your other devices, online saving. Male and female characters, facial hair.
