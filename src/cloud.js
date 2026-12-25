@@ -14,7 +14,16 @@ export function readKeys(hash = location.hash) {
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(Error('library blocked')); document.head.append(s); });
 
 export async function cloud(client) {
-  const { world, player, joined } = readKeys(); if (!client) { await script(LIB); client = window.supabase.createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } }); }
+  const recovery = /[#&]type=recovery/.test(location.hash), failed = /[#&]error_description=([^&]+)/.exec(location.hash)?.[1]; let { world, player, joined } = readKeys(); if (!client) { await script(LIB); client = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rye1337.auth' } }); }
+  // ---- optional email account: signing in brings back that account's player and world ----
+  let account = null; const session = client.auth && (await client.auth.getSession()).data.session;
+  if (session) for (let i = 0; i < 2 && !account; i++) { const { data: a, error } = await client.rpc('aurelia_account', { p_world: world, p_player: player, p_join: joined }); if (error) break; if (a.taken) { player = fresh(); continue; } ({ world, player } = a); put('world', world); put('player', player); account = { email: a.email, admin: a.admin === true }; }
+  const back = location.origin + location.pathname, act = async f => { try { const { error } = await f(); return error ? error.message || 'That did not work.' : null; } catch { return 'No connection. Try again.'; } };
+  const auth = client.auth && {
+    signIn: (email, password) => act(() => client.auth.signInWithPassword({ email, password })), signUp: (email, password) => act(() => client.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { player, world } } })),
+    forgot: email => act(() => client.auth.resetPasswordForEmail(email, { redirectTo: back })), setPassword: password => act(() => client.auth.updateUser({ password })),
+    signOut: async () => { await act(() => client.auth.signOut({ scope: 'local' })); try { for (const k of Object.keys(localStorage)) if (k.startsWith('rye1337.')) localStorage.removeItem(k); } catch { /* nothing stored */ } location.reload(); },
+    admin: async (what, text = null, on = null) => { const { data, error } = await client.rpc('aurelia_admin', { p_do: what, p_text: text, p_on: on }); return error ? null : data; } };
   const id = await hex(player + ':id'), peer = id.slice(0, 10) + fresh().slice(0, 8), kind = p => p.startsWith('data/') ? 'me' : p.split('/')[1], subs = {}; let cache = null, at = 0, full = false;
   const load = async max => { if (cache && Date.now() - at < max) return cache; at = Date.now(); return cache = client.rpc('aurelia_load', { p_world: world, p_player: player }).then(({ data, error }) => { if (error) { cache = null; throw error; } full = !!data.full; return data; }); };
   const snap = (d, k) => ({ exists: d[k] != null, data: () => d[k], metadata: { fromCache: false } });
@@ -41,5 +50,5 @@ export async function cloud(client) {
   const room = { peers: () => [...all.values()], connected: () => up, onPeers: f => { watchers.push(f); setTimeout(tell, 0); }, on: (t, f) => (topics[t] ||= []).push(f), emit: async (t, d) => { if (!up) throw Error('offline'); send({ k: 'ev', t, d }); }, presence: async v => { me.presence = { ...me.presence, ...v }; dirty = true; } };
   const ask = async body => { try { const { data, error } = await client.functions.invoke('town', { body: { ...body, world, player } }); if (error || !data) return { off: 'error' }; if (data.town) { send({ k: 'rec', r: 'town' }); } return data; } catch { return { off: 'error' }; } };
   const base = location.origin + location.pathname, s = { db, user: { id: async () => id }, room };
-  return { use: async n => s[n] || null, invite: base + '#join-' + world, device: base + `#me-${player}-${world}`, joined, ask, isFull: () => full };
+  return { use: async n => s[n] || null, invite: base + '#join-' + world, device: base + `#me-${player}-${world}`, joined, ask, account, auth, recovery: recovery && !!session, failed: failed && decodeURIComponent(failed.replace(/\+/g, ' ')), notice: async () => { try { return String((await load(60000)).notice || ''); } catch { return ''; } }, isFull: () => full };
 }

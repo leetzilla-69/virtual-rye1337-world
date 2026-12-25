@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #load{height:4px;width:min(320px,70vw);background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}#load i{display:block;height:100%;width:8%;background:var(--sun);transition:width .3s}
 </style>
 <section id="title"><h1>Virtual Rye1337 World</h1><p id="tag">Aurelia Bay. Your world, your life, your story.</p>
-<div class="row"><div id="load" role="progressbar" aria-label="Loading the city"><i></i></div><button class="go" id="play" hidden>Move in</button><button class="alt" id="edit" hidden>Change character</button></div></section>
+<div class="row"><div id="load" role="progressbar" aria-label="Loading the city"><i></i></div><button class="go" id="play" hidden>Move in</button><button class="alt" id="edit" hidden>Change character</button><button class="alt" id="sign" hidden>Sign in</button></div></section>
 
 <style>
 .pill{background:rgba(255,255,255,.93);border-radius:14px;box-shadow:0 2px 14px rgba(6,30,36,.18)}
@@ -42,6 +42,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #toasts{position:absolute;top:calc(108px + var(--sat));left:12px;display:grid;gap:8px;justify-items:start;width:min(330px,74vw)}#toasts div{padding:9px 14px;font-size:15px;animation:in .25s}@keyframes in{from{opacity:0;transform:translateX(-14px)}}
 .tag3{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 5px rgba(0,0,0,.75);white-space:nowrap;will-change:transform;text-align:center}.tag3 span{display:block;margin:0 auto 4px;background:#fff;color:var(--ink);text-shadow:none;padding:6px 12px;border-radius:14px;font-weight:500;white-space:normal;width:max-content;max-width:220px}.tag3 span:empty{display:none}
 #chat{position:absolute;right:86px;top:calc(86px + var(--sat));display:flex;gap:6px;padding:6px;pointer-events:auto;width:min(340px,70vw)}#chat input{flex:1;border:0;background:var(--mist);border-radius:10px;padding:0 12px;min-height:44px;font-size:16px;user-select:text;-webkit-user-select:text}
+#notice{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(14px + var(--sat));max-width:min(520px,90vw);padding:12px 18px;background:var(--sun);text-align:center}
+.fld{width:100%;border:2px solid var(--mist);border-radius:12px;min-height:50px;padding:0 14px;font-size:17px;user-select:text;-webkit-user-select:text}.why{color:var(--coral)!important}
 #fade{position:fixed;inset:0;background:#071a1e;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff;font-size:22px;text-align:center;padding:24px}
 @media(max-width:560px){#way{top:calc(100px + var(--sat));left:12px;transform:none}#toasts{top:calc(150px + var(--sat))}#clock{font-size:22px}#needs i{width:28px}}
 </style>
@@ -82,6 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <section id="phone" role="dialog" aria-label="Phone" hidden></section>
 <section id="maker" hidden></section>
 <section id="photo" hidden><div><button id="pClose">Close</button><button class="go" id="pShot">Take photo</button><button id="pSelfie">Selfie</button></div></section>
+<div id="notice" class="pill" role="status" hidden></div>
 <div id="fade"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="./src/main.js"></script>

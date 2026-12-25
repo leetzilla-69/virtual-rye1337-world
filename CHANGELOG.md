@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3, 25 December 2026
+
+Optional email accounts that carry progress between devices. Admin panel with player numbers, AI use and switch, announcements, and weather and time for the admin's own world.
+
 ## 0.1.2, 25 December 2026
 
 AI town: neighbours answer free text, remember players and can follow or guide them. A daily plan sets news, one event, a market special and an errand. Without an AI key a built-in plan is used.

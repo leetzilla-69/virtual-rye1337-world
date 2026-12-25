@@ -14,7 +14,7 @@ export class Net {
 
   async connect() {
     // claude.ai page, our own website, or a local copy with no services at all
-    const here = !location.search.includes('cloud') && /^(localhost|127\.|\[::1\])/.test(location.hostname); let sv = window.claude?.use ? window.claude : null; if (!sv && !here) sv = this.web = await wait(cloud().catch(e => { console.warn('playing offline:', e?.message); return null; }), 8000) || null;
+    const here = !location.search.includes('cloud') && /^(localhost|127\.|\[::1\])/.test(location.hostname); let sv = window.claude?.use ? window.claude : null; if (!sv && !here) sv = this.web = await wait(cloud().catch(e => { console.warn('playing offline:', e?.message); return null; }), 10000) || null;
     const use = n => sv ? sv.use(n).catch(() => null) : Promise.resolve(null);
     const roomP = use('room').then(r => r && this.joinRoom(r));
     const [db, user] = await wait(Promise.all([use('db'), use('user')]), 9000) || [];
