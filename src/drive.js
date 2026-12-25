@@ -8,7 +8,7 @@ import { hash, clamp, pushOut, defaultLook, LOOKS } from './logic.js';
 import * as C from './citydata.js';
 
 const PAINT = [0xd9dcd8, 0x9a3226, 0x2f4f6e, 0xe0b040, 0x2a2c30, 0x4f7a5a, 0xb9c4c9, 0x7a4a8a, 0xe4573d, 0x1f8a8a], R = Math.random, pick = a => a[R() * a.length | 0], wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export const HOME_CAR = { x: -7, z: -3, r: Math.PI / 2, kind: 2, color: 0xe4573d };
+export const HOME_CAR = { x: -7, z: -3, r: Math.PI / 2, kind: 1, color: 0xe4573d };
 
 export class Streets {
   constructor(o) { Object.assign(this, o); this.mine = this.spawn({ ...HOME_CAR, own: true }); this.car = null; this.host = null; this.traffic = []; this.police = []; this.walkers = []; this.remote = new Map(); this.stars = 0; this.calm = 0; this.near = 0; this.crash = 0; this.lampT = 0; this.level(2); }
@@ -30,6 +30,7 @@ export class Streets {
     const g = this.g, c = this.car || { ...g.pos, r: g.pos.r, v: 0 }; if (Math.abs(c.v) > 6) return this.ui.toast('Slow down first.'); c.v = 0; for (const s of [-1.75, 1.75]) { const q = { x: c.x + Math.cos(c.r) * s, z: c.z - Math.sin(c.r) * s, y: c.y || 0 }, z = { ...q }; pushOut(q, this.sp.near(q.x, q.z)); if (Math.hypot(q.x - z.x, q.z - z.z) < .8 || s > 0) { Object.assign(g.pos, { x: q.x, z: q.z, y: this.ground(q.x, q.z, (c.y || 0) + .6), r: c.r }); break; } }
     if (this.car) { this.car.solid.off = false; this.pose(this.car); } this.car = this.host = null; g.mode = 'walk'; g.act = 'idle'; this.sfx.open(); g.saveMe();
   }
+  setMine(kind, color) { const c = this.mine; if (c.kind === kind && c.color === color) return; this.scene.remove(c.m); c.kind = kind; c.color = color; c.m = quickCar(makeCar, color, kind, c.extra); this.scene.add(c.m); this.pose(c, 1); }
   callCar() { const g = this.g, n = C.nearestNode(g.pos.x, g.pos.z), d = [0, 1, 2, 3].find(d => C.canGo(...n, d)), q = C.lanePoint(...n, d, 16); if (this.car) return; Object.assign(this.mine, { x: q[0], z: q[1], r: Math.atan2(...C.heading(d)), v: 0, y: 0 }); this.pose(this.mine, 1); g.way = { name: 'Your car', x: q[0], z: q[1] }; }
 
   // ---------- your car ----------
@@ -50,6 +51,7 @@ export class Streets {
     while (this.police.length < Math.min(3, this.stars)) { const n = this.edgeNode(me, 110, 200); if (!n) break; const d = [0, 1, 2, 3].find(d => C.canGo(...n, d)), q = C.lanePoint(...n, d, 10); this.police.push(this.spawn({ x: q[0], z: q[1], r: Math.atan2(...C.heading(d)), kind: 0, color: 0xf3f1ec, extra: 'police', police: true, v: 8 })); }
     let close = 1e9; for (const p of this.police) {
       const d = dist(p, me); close = Math.min(close, d); if (p.stun > 0) p.stun -= dt; if ((p.t = (p.t || 0) - dt) < 0) { p.t = 1.2; p.way = d < 45 ? null : C.guide(p.x, p.z, me.x, me.z).slice(1); if (d > 420) { const n = this.edgeNode(me, 110, 200); if (n) { p.x = C.VX(n[0]); p.z = C.HZ(n[1]); } } }
+      if (d < 9 || Math.abs(p.v) > 12 || d < (p.min ?? 1e9) - 4) { p.min = d; p.idle = 0; } else if ((p.idle = (p.idle || 0) + dt) > 9) { const n = this.edgeNode(me, 70, 140); if (n) { const k = [0, 1, 2, 3].find(k => C.canGo(...n, k)), q = C.lanePoint(...n, k, 10); Object.assign(p, { x: q[0], z: q[1], r: Math.atan2(...C.heading(k)), v: 6, way: null, t: 0, stuck: 0, back: 0, idle: 0, min: 1e9 }); } }
       let tx = me.x, tz = me.z; if (p.way) { while (p.way.length > 1 && Math.hypot(p.way[0][0] - p.x, p.way[0][1] - p.z) < 9) p.way.shift(); [tx, tz] = p.way[0]; } const a = wrap(Math.atan2(tx - p.x, tz - p.z) - p.r), stop = d < 6 && Math.abs(me.v || 0) < 4; if (Math.abs(p.v) < .6 && !stop) p.stuck = (p.stuck || 0) + dt; else if (!(p.back > 0)) p.stuck = 0; if (p.stuck > 1.2) { p.back = 1.1; p.stuck = 0; } if (p.back > 0) p.back -= dt;
       const want = p.back > 0 ? -1 : Math.abs(a) > .7 && p.v > 6 ? -.6 : 1; C.driveStep(p, p.stun > 0 || stop ? 0 : want, clamp(-a * 1.8, -1, 1) * (p.back > 0 ? -1 : 1), dt, stop || p.stun > 0, { top: 24 + this.stars * 1.5, acc: 9 }); p.solid.off = true; for (const s of [1.2, -1.2]) { const q = { x: p.x + Math.sin(p.r) * s, z: p.z + Math.cos(p.r) * s, y: p.y }, ox = q.x, oz = q.z; pushOut(q, this.sp.near(q.x, q.z), .9, 1.2); p.x += q.x - ox; p.z += q.z - oz; if (Math.hypot(q.x - ox, q.z - oz) > .02) p.v *= .9; } p.solid.off = false; this.pose(p, 1 - Math.exp(-dt * 12));
     }

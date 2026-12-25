@@ -50,7 +50,7 @@ export class Net {
       }
     }, () => { this.room = null; for (const o of this.others.values()) this.fire('left', o); this.others.clear(); });
     r.on('chat', m => { if (m.sameTab) return; const t = typeof m.data?.t === 'string' ? m.data.t.slice(0, 200) : ''; if (t) this.fire('chat', this.others.get(m.peer), t); }, () => {});
-    r.on('act', m => { if (!m.sameTab && m.data && typeof m.data.k === 'string') this.fire('act', this.others.get(m.peer), m.data.k, m.data.to === this.me()); }, () => {});
+    r.on('act', m => { if (!m.sameTab && m.data && typeof m.data.k === 'string') this.fire('act', this.others.get(m.peer), m.data.k, m.data.to === this.me(), m.data); }, () => {});
   }
   me() { return this.room?.peers().find(p => p.sameTab)?.peer; }
   live() { try { return !!this.room?.connected(); } catch { return false; } }

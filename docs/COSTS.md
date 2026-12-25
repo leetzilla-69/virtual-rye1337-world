@@ -13,3 +13,5 @@ US dollars, checked 25 December 2026. Check again before paying. Nothing paid is
 Supabase pauses free projects that sit idle. Two people talking for 40 hours a month use about 4,800 voice minutes.
 
 Sources: supabase.com/pricing, colyseus.io/pricing, livekit.com/pricing
+
+Voice chat costs nothing: sound goes directly between the players. A free public address service (Google STUN) helps the two devices find each other. Some strict mobile networks block direct links; a paid relay would fix that and has not been set up.

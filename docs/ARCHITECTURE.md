@@ -55,3 +55,16 @@ Every record carries a version and passes through `migrate()`, which repairs bad
 - **Not server-authoritative.** Purchases, stock and inventory are decided on the client. That suits two people who trust each other. It must change before strangers share a world: the plan is a Colyseus room running `logic.js` on Node.
 - Shared records use last write wins. Two people changing the fridge in the same second can lose one change.
 - Houses on the street are not enterable. Drivable vehicles, voice chat and careers do not exist yet.
+
+## The big city (0.2 and later)
+
+| File | Job |
+|---|---|
+| `src/citydata.js` | The map as data: roads, districts, buildings, hills, routes, driving physics. No engine code. |
+| `src/city.js`, `src/landmarks.js` | Draw the city, the church, the temple, the airport, the harbour and the stadium. |
+| `src/drive.js` | Your car, traffic, police, passers-by, other players' cars. |
+| `src/missions.js` | Story and paid jobs as lists of steps. |
+| `src/life.js`, `src/chess.js` | Rules for careers, property, cars, fish, bowling and chess. No page code. |
+| `src/venues.js` | City doors, their screens, buses, and voice chat. |
+
+Traffic, police and passers-by run on each device and are not shared. Money is checked on the device, not by a server, so a determined player can cheat in their own town.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0, 26 December 2026
+
+Two careers with shifts and promotions (IT engineer at Bay Systems, nurse at Bay Clinic). Four homes and five businesses to buy. Harbour Motors sells cars and paint. A bus between ten stops. Fishing from the jetty. Bowling at Bay Lanes. Chess against three neighbours or another player. Voice chat between players, sent directly from device to device. New phone apps: Work, Property, Chess.
+
 ## 0.2.0, 26 December 2026
 
 The big open world. A city of about 2.9 by 2.2 km with Old Town, Central City, Midtown, Rosewood, Ironworks, Greenfield, an airport, a harbour and a mountain road to a summit lookout. Your own car, traffic, taxis to ride, cars you can take, police chases with wanted stars, five story missions and five kinds of paid job. St Brendan's Church and Kadaloram Temple, both open to walk into. Round radar map, whole-city map with tap-to-route, car radio, engine and siren sound. You see other players drive.
