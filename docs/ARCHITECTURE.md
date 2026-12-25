@@ -1,0 +1,56 @@
+# Architecture
+
+## Engine: Three.js, not Unity 6
+
+The brief preferred Unity 6 and allowed another engine for a clear technical advantage. The development environment is a Linux container with 2 CPU cores, 8 GB of memory and no GPU. Unity is not installed and needs a licence sign-in.
+
+| | Three.js | Unity 6 |
+|---|---|---|
+| Can be built and tested here | Yes, in headless Chrome | No |
+| Windows and Android | Same URL, no install | Two builds |
+| Two-player link | Open and play | Install first |
+| Ceiling for graphics and world size | Lower | Higher |
+| Rigged characters, terrain, asset store | Build or import by hand | Mature tools |
+
+**Cost of this choice:** realistic characters and a full open city will be harder. The simulation rules sit in `src/logic.js` with no engine code, so they can be ported to C#. Decide before Phase 4, when the map grows.
+
+## Modules
+
+| File | Job |
+|---|---|
+| `logic.js` | Rules: time, weather, items, shop, recipes, needs, jobs, schedules, collision. No DOM, no engine |
+| `build.js` | Procedural materials, merged static geometry, walls, doors, plants |
+| `world.js`, `home.js`, `shops.js` | Places |
+| `people.js` | Skinned characters and poses |
+| `env.js` | Sky, sun, sea, rain, wet roads, lamp pool |
+| `net.js` | Saving and presence. The only file that knows the platform |
+| `ui.js`, `audio.js` | Interface; synthesised sound |
+| `main.js` | Loop, input, camera, player actions |
+
+`main.js` is the largest file. Split player actions out of it when careers arrive.
+
+## Decisions
+
+- **Time comes from the wall clock** plus one shared offset. One game day is 40 real minutes. Weather and neighbours are pure functions of time, so two players see the same city with no messages, and it "continues" while everybody is away.
+- **Sleeping** moves the shared offset, and only when every player present is in bed.
+- **Neighbours are cheap.** A schedule lookup per person per frame, full animation near the player, hidden beyond 90 m or indoors.
+- **Static geometry is merged by material**, products and plants are instanced, each character is one draw call.
+- **Five real lights** move to the lamps nearest the camera; other lamps use painted light pools.
+- **All assets are generated in code**, so there is nothing to license.
+
+## Data
+
+| Record | Who can read it | Contents |
+|---|---|---|
+| `data/users/<id>/game` | That player | Character, money, bag, needs, job, friendships, position |
+| `world/home` | Everybody in the world | Fridge, dishes, furniture, lights, TV |
+| `world/shop` | Everybody | Units sold today |
+| `world/clock` | Everybody | Time offset |
+
+Every record carries a version and passes through `migrate()`, which repairs bad values.
+
+## Known limits
+
+- **Not server-authoritative.** Purchases, stock and inventory are decided on the client. That suits two people who trust each other. It must change before strangers share a world: the plan is a Colyseus room running `logic.js` on Node.
+- Shared records use last write wins. Two people changing the fridge in the same second can lose one change.
+- Houses on the street are not enterable. Drivable vehicles, voice chat and careers do not exist yet.

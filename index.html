@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Virtual Rye1337 World</title>
+<meta name="claude:search" content="A 3D life simulation game set in Aurelia Bay, a coastal town. Walk a street, live in a flat, shop for groceries, cook with small timing games, decorate, talk to neighbours, deliver parcels and visit the beach. Has day and night, weather, and live two-player play. Similar in spirit to a cosy life sim or open-world sandbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#123c44;--soft:#54737a;--paper:#fff;--mist:#e9f1f1;--coral:#e4573d;--sun:#f2b632;--leaf:#2c6e4f;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#123c44;color:var(--ink);font:500 16px/1.4 Outfit,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:none}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}h2,h3,p{margin:0}
+.go{background:var(--coral);color:#fff;font-weight:600}.go:active{background:#c8442c}.alt{background:var(--mist)}.alt:active{background:#d5e4e4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Aurelia Bay, 3D view"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + var(--sat)) clamp(20px,5vw,72px) calc(28px + var(--sab));color:#fff;background:linear-gradient(to top,rgba(9,36,42,.86),rgba(9,36,42,.25) 46%,rgba(9,36,42,0) 70%);transition:opacity .6s}
+#title h1{margin:0;font-size:clamp(42px,9.4vw,104px);line-height:.92;font-weight:700;letter-spacing:-.035em;max-width:9.5em;text-wrap:balance}
+#title p{margin:14px 0 20px;font-size:18px;max-width:34em;font-weight:400}#title .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#title .go{min-height:54px;padding:0 28px;font-size:18px}#title .alt{background:rgba(255,255,255,.18);min-height:54px}
+#load{height:4px;width:min(320px,70vw);background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}#load i{display:block;height:100%;width:8%;background:var(--sun);transition:width .3s}
+</style>
+<section id="title"><h1>Virtual Rye1337 World</h1><p id="tag">Aurelia Bay. Your world, your life, your story.</p>
+<div class="row"><div id="load" role="progressbar" aria-label="Loading the city"><i></i></div><button class="go" id="play" hidden>Move in</button><button class="alt" id="edit" hidden>Change character</button></div></section>
+
+<style>
+.pill{background:rgba(255,255,255,.93);border-radius:14px;box-shadow:0 2px 14px rgba(6,30,36,.18)}
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#info{position:absolute;top:calc(12px + var(--sat));left:12px;padding:9px 13px 10px;display:grid;gap:7px}#info .t{display:flex;gap:10px;align-items:baseline}#clock{font-size:25px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}#wx{font-size:14px;color:var(--soft)}#cash{font-size:15px;font-weight:600;margin-left:auto;padding-left:8px}
+#needs{display:flex;gap:5px}#needs i{width:34px;height:6px;border-radius:6px;background:#d6e2e2;overflow:hidden;display:block}#needs b{display:block;height:100%;border-radius:6px;background:var(--leaf);transition:width .4s}#needs b.low{background:var(--coral)}
+#way{position:absolute;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);padding:8px 14px;font-size:15px;display:flex;gap:8px;align-items:center;white-space:nowrap}#way svg{width:18px;height:18px;transition:transform .15s}
+#prompts{position:absolute;left:50%;bottom:calc(26px + var(--sab));transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(620px,94vw)}
+#prompts button{background:#fff;box-shadow:0 3px 16px rgba(6,30,36,.26);font-weight:600;min-height:50px;display:flex;align-items:center;gap:9px}#prompts button:first-child{background:var(--ink);color:#fff}#prompts kbd{font:600 13px Outfit;border:1.5px solid currentColor;border-radius:6px;padding:1px 6px;opacity:.75}
+.round{position:absolute;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;background:rgba(255,255,255,.93);box-shadow:0 2px 14px rgba(6,30,36,.22);display:grid;place-items:center}.round svg{width:27px;height:27px}
+#bPhone{right:16px;top:calc(12px + var(--sat))}#bChat{right:16px;top:calc(82px + var(--sat))}#bRun{right:18px;bottom:calc(112px + var(--sab));display:none}#bRun.on{background:var(--sun)}.dot::after{content:"";position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+#stick{position:absolute;left:26px;bottom:calc(30px + var(--sab));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);display:none}#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.9)}
+.touch #stick{display:block}.touch #bRun{display:grid}.touch #prompts{bottom:calc(172px + var(--sab))}.touch kbd{display:none}
+#keys{position:absolute;left:14px;bottom:14px;color:#fff;font-size:14px;font-weight:400;text-shadow:0 1px 4px rgba(0,0,0,.6)}.touch #keys{display:none}
+#toasts{position:absolute;top:calc(108px + var(--sat));left:12px;display:grid;gap:8px;justify-items:start;width:min(330px,74vw)}#toasts div{padding:9px 14px;font-size:15px;animation:in .25s}@keyframes in{from{opacity:0;transform:translateX(-14px)}}
+.tag3{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 5px rgba(0,0,0,.75);white-space:nowrap;will-change:transform;text-align:center}.tag3 span{display:block;margin:0 auto 4px;background:#fff;color:var(--ink);text-shadow:none;padding:6px 12px;border-radius:14px;font-weight:500;white-space:normal;width:max-content;max-width:220px}.tag3 span:empty{display:none}
+#chat{position:absolute;right:86px;top:calc(86px + var(--sat));display:flex;gap:6px;padding:6px;pointer-events:auto;width:min(340px,70vw)}#chat input{flex:1;border:0;background:var(--mist);border-radius:10px;padding:0 12px;min-height:44px;font-size:16px;user-select:text;-webkit-user-select:text}
+#fade{position:fixed;inset:0;background:#071a1e;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff;font-size:22px;text-align:center;padding:24px}
+@media(max-width:560px){#way{top:calc(100px + var(--sat));left:12px;transform:none}#toasts{top:calc(150px + var(--sat))}#clock{font-size:22px}#needs i{width:28px}}
+</style>
+<section id="hud" hidden>
+<div id="info" class="pill"><div class="t"><span id="clock">08:00</span><span id="wx"></span><span id="cash"></span></div><div id="needs"></div></div>
+<div id="way" class="pill" hidden><svg viewBox="0 0 24 24" fill="#e4573d"><path d="M12 2l8 20-8-5-8 5z"/></svg><span></span></div>
+<div id="toasts" aria-live="polite"></div>
+<button class="round" id="bPhone" aria-label="Phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></button>
+<button class="round" id="bChat" aria-label="Say something"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>
+<form id="chat" class="pill" hidden><input id="say" maxlength="200" autocomplete="off" placeholder="Say something" aria-label="Message"><button class="go">Say</button></form>
+<button class="round" id="bRun" aria-label="Run" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="1.8" fill="currentColor"/><path d="M6 11l4-3 4 1 2 4 3 .5M12 9l-2 5 4 3 .5 5M10 14l-1.500 3.500L4.500 18"/></svg></button>
+<div id="stick"><i></i></div><div id="prompts"></div><div id="keys">WASD to walk, Shift to run, drag to look, E to use, P for phone</div>
+</section>
+
+<style>
+#sheet{position:fixed;z-index:5;right:max(16px,calc(50vw - 230px));left:auto;bottom:calc(16px + var(--sab));width:min(460px,calc(100vw - 32px));max-height:min(74vh,640px);background:var(--paper);border-radius:22px;box-shadow:0 12px 50px rgba(6,30,36,.4);display:flex;flex-direction:column;overflow:hidden;animation:up .22s}@keyframes up{from{transform:translateY(26px);opacity:0}}
+#sheet header{display:flex;align-items:center;padding:16px 10px 8px 20px}#sheet h2{font-size:22px;line-height:1.1;font-weight:600;flex:1}#sheet .x,#phone .x{width:44px;padding:0;font-size:24px;line-height:1}
+.body{overflow-y:auto;padding:2px 20px 18px;display:grid;gap:10px;align-content:start;overscroll-behavior:contain;touch-action:pan-y}.body p{color:var(--soft);font-weight:400}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;text-align:left;padding:0;width:100%}button.item{border-radius:12px;padding:6px 10px;margin:0 -10px;width:calc(100% + 20px)}button.item:not(:disabled):hover{background:var(--mist)}.item .sw{width:36px;height:36px;border-radius:11px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.item small{display:block;font-size:14px;color:var(--soft);font-weight:400}.item .q{display:flex;align-items:center;gap:2px;font-weight:600}.q button{width:44px;padding:0;font-size:22px;background:var(--mist)}.q b{width:30px;text-align:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts>button{flex:1 1 auto}.miss{color:var(--coral)!important}.line{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}.sum{border-top:2px solid var(--ink);padding-top:8px;font-weight:600;font-size:18px}
+#talk{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--sab));width:min(560px,calc(100vw - 28px));background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 12px 50px rgba(6,30,36,.4);display:grid;gap:10px}#talk h3{font-size:19px;font-weight:600}#talk small{font-weight:400;color:var(--soft);font-size:15px;margin-left:6px}#talk p{font-size:18px;font-weight:400;min-height:2.6em}
+#mini{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--sab));width:min(480px,calc(100vw - 28px));background:#fff;border-radius:22px;padding:18px;box-shadow:0 12px 50px rgba(6,30,36,.4);display:grid;gap:12px;text-align:center}#mini h3{font-size:21px;font-weight:600}#mini p{color:var(--soft);font-weight:400}#mini .bar{position:relative;height:38px;border-radius:12px;background:var(--mist);overflow:hidden}#mini .zone{position:absolute;top:0;bottom:0;background:#8fc9a5}#mini .mark{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:4px;background:var(--ink)}#mini .prog{height:7px;border-radius:7px;background:var(--mist);overflow:hidden}#mini .prog i{display:block;height:100%;background:var(--leaf);width:0}#mini .go{min-height:62px;font-size:19px;touch-action:none}
+</style>
+<section id="sheet" role="dialog" aria-labelledby="sheetT" hidden><header><h2 id="sheetT"></h2><button class="x" aria-label="Close">×</button></header><div class="body"></div></section>
+<section id="talk" role="dialog" hidden><h3></h3><p></p><div class="acts"></div></section>
+<section id="mini" hidden><h3></h3><p></p><div class="bar"><div class="zone"></div><div class="mark"></div></div><div class="prog"><i></i></div><button class="go"></button></section>
+
+<style>
+#phone{position:fixed;z-index:6;right:max(18px,4vw);bottom:calc(18px + var(--sab));width:min(350px,calc(100vw - 32px));height:min(680px,calc(100vh - 36px - var(--sat)));height:min(680px,calc(100dvh - 36px - var(--sat)));border-radius:40px;background:#0b1f24;padding:9px;box-shadow:0 18px 60px rgba(3,20,24,.55);animation:up .28s}
+#phone .scr{height:100%;border-radius:32px;overflow:hidden;background:#fff;display:flex;flex-direction:column;position:relative}#phone .st{display:flex;justify-content:space-between;padding:11px 24px 4px;font-size:14px;font-weight:600}#phone header{display:flex;align-items:center;padding:2px 8px 4px 6px}#phone header h2{font-size:24px;font-weight:600;flex:1}#phone .back{width:44px;padding:0;font-size:26px}
+#phone .home{flex:1;background:linear-gradient(170deg,#f3a26c,#e4725a 38%,#2f7a86 39%,#123c44);color:#fff;margin-top:-32px;padding:44px 20px 14px;display:flex;flex-direction:column}#phone .home .big{font-size:62px;font-weight:600;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}#phone .grid{margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}#phone .grid button{padding:0;font-size:13px;display:grid;justify-items:center;gap:5px;position:relative}#phone .grid i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center}#phone .grid svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#phone .app{flex:1;overflow-y:auto;padding:4px 18px 20px;display:grid;gap:11px;align-content:start;touch-action:pan-y;font-weight:400}#phone .app b,#phone .app h3{font-weight:600}#phone canvas{width:100%;border-radius:18px;display:block}.msg{padding:8px 13px;border-radius:16px;background:var(--mist);justify-self:start;max-width:84%;overflow-wrap:anywhere}.msg.me{justify-self:end;background:var(--ink);color:#fff}.seg{display:flex;gap:6px}.seg button{flex:1;background:var(--mist);padding:0 6px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.alb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.alb img{width:100%;border-radius:12px;display:block}
+.need{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center}.need i{height:10px;border-radius:8px;background:var(--mist);overflow:hidden;display:block}.need i b{display:block;height:100%;background:var(--leaf)}
+#maker{position:fixed;z-index:4;right:0;top:0;bottom:0;width:min(420px,48vw);background:#fff;overflow-y:auto;padding:calc(22px + var(--sat)) 24px calc(24px + var(--sab));display:grid;gap:14px;align-content:start;touch-action:pan-y}#maker h2{font-size:32px;line-height:1.05;font-weight:600}#maker label{font-size:15px;color:var(--soft);display:block;margin-bottom:5px}#maker input[type=text]{width:100%;border:2px solid var(--mist);border-radius:12px;min-height:50px;padding:0 14px;font-size:18px;user-select:text;-webkit-user-select:text}#maker input[type=range]{width:100%;height:44px;accent-color:var(--coral)}.sws{display:flex;gap:7px;flex-wrap:wrap}.sws button{width:44px;min-width:44px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}.sws button[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:2px}.sws.tx button{width:auto;border-radius:12px;padding:0 14px;background:var(--mist);box-shadow:none;text-transform:capitalize}#maker .end{position:sticky;bottom:calc(-24px - var(--sab));background:#fff;padding:10px 0 calc(14px + var(--sab));margin-bottom:calc(-24px - var(--sab))}#maker .end button{width:100%;min-height:54px;font-size:18px}
+@media(max-width:700px),(orientation:portrait){#maker{top:auto;left:0;width:100%;height:56%;border-radius:24px 24px 0 0;padding-top:18px}#maker h2{font-size:25px}}
+#photo{position:fixed;inset:0;pointer-events:none;z-index:4}#photo::before{content:"";position:absolute;inset:7%;border:2px solid rgba(255,255,255,.75);border-radius:8px}#photo div{position:absolute;left:0;right:0;bottom:calc(9% + 18px);display:flex;gap:12px;justify-content:center;pointer-events:auto}#photo button{background:rgba(255,255,255,.93);font-weight:600}#photo .go{background:var(--coral)}
+</style>
+<section id="phone" role="dialog" aria-label="Phone" hidden></section>
+<section id="maker" hidden></section>
+<section id="photo" hidden><div><button id="pClose">Close</button><button class="go" id="pShot">Take photo</button><button id="pSelfie">Selfie</button></div></section>
+<div id="fade"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="./src/main.js"></script>
+</body></html>

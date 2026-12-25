@@ -1,0 +1,21 @@
+{
+  "name": "virtual-rye1337-world",
+  "version": "0.1.0",
+  "description": "Aurelia Bay: a persistent shared life simulation",
+  "scripts": {
+    "start": "node tests/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:play": "node tests/play.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "type": "module",
+  "private": true
+}

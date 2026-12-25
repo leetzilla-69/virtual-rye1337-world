@@ -1,0 +1,54 @@
+// Saving and shared presence. Everything degrades to a local, single-player world when the
+// platform services are missing. The rest of the game only talks to this module.
+import { cleanLook, cleanName } from './logic.js';
+
+const KEY = 'rye1337.', local = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* private mode: the cloud copy still saves */ } } };
+const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, undefined))]);
+const num = (v, a, b, d = 0) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+
+export class Net {
+  constructor() { this.db = this.room = null; this.uid = null; this.cloud = false; this.handlers = {}; this.pending = new Map(); this.busy = new Set(); this.shared = {}; this.others = new Map(); this.denied = false; }
+  on(k, f) { this.handlers[k] = f; }
+  fire(k, ...a) { this.handlers[k]?.(...a); }
+
+  async connect() {
+    const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+    const roomP = use('room').then(r => r && this.joinRoom(r));
+    const [db, user] = await wait(Promise.all([use('db'), use('user')]), 9000) || [];
+    if (db && user) { this.uid = await wait(user.id().catch(() => null), 4000); if (this.uid) { this.db = db; this.paths = { me: `data/users/${this.uid}/game`, home: 'world/home', shop: 'world/shop', clock: 'world/clock' }; } }
+    return roomP;
+  }
+  /** Two accounts on one browser must not share a cached character. */
+  key(k) { return k === 'me' && this.uid ? 'me.' + this.uid : k; }
+  /** Loads one record. A failed cloud read keeps us from ever writing over it in this session. */
+  async load(k) {
+    const mine = local.get(this.key(k)); if (!this.db) return mine;
+    try { const s = await wait(this.db.doc(this.paths[k]).get(), 8000); if (!s || s.metadata?.fromCache && !s.exists) throw 0; this.cloud = true; const c = s.exists ? structuredClone(s.data()) : null; if (k !== 'me') return c; return c && (!mine || (c.savedAt || 0) >= (mine.savedAt || 0)) ? c : mine; } catch { this.db = null; this.cloud = false; return mine; }
+  }
+  watch(k, f) { if (this.db) this.db.doc(this.paths[k]).onSnapshot(s => { if (s.exists && !this.pending.has(k) && !this.busy.has(k) && !s.metadata?.hasPendingWrites) { const d = structuredClone(s.data()); if (JSON.stringify(d) !== this.shared[k]) f(d); } }, () => {}); }
+  /** Debounced, one write in flight per record, always the newest value. */
+  save(k, value, ms = 700) { local.set(this.key(k), value); if (!this.db) return; const has = this.pending.has(k); this.pending.set(k, value); if (!has) setTimeout(() => this.flush(k), ms); }
+  async flush(k) {
+    if (!this.pending.has(k)) return; if (this.busy.has(k)) { setTimeout(() => this.flush(k), 300); return; }
+    const v = structuredClone(this.pending.get(k)); this.pending.delete(k); this.busy.add(k); this.shared[k] = JSON.stringify(v);
+    try { await this.db.doc(this.paths[k]).set(v); } catch (e) { if (!this.denied) { this.denied = true; console.warn('cloud save refused', e?.code || e); this.fire('denied', k); } } finally { this.busy.delete(k); }
+  }
+
+  // ---------- people who are here now ----------
+  joinRoom(r) {
+    this.room = r; r.onPeers(c => {
+      for (const p of c.left) { const o = this.others.get(p.peer); if (o) { this.others.delete(p.peer); this.fire('left', o); } }
+      for (const p of c.peers) {
+        if (p.sameTab || p.kind !== 'viewer') continue; const s = p.presence; if (!Array.isArray(s.p)) continue; let o = this.others.get(p.peer); const look = JSON.stringify(s.l), isNew = !o; if (!o) this.others.set(p.peer, o = { peer: p.peer, x: num(s.p[0], -90, 90), y: num(s.p[1], -3, 12), z: num(s.p[2], -40, 80), r: 0 });
+        o.name = cleanName(s.n); if (look !== o.lookKey) { o.lookKey = look; o.look = cleanLook(s.l); o.newLook = true; }
+        Object.assign(o, { tx: num(s.p[0], -90, 90), ty: num(s.p[1], -3, 12), tz: num(s.p[2], -40, 80), tr: num(s.p[3], -10, 10), speed: num(s.v, 0, 7), act: typeof s.a === 'string' ? s.a.slice(0, 12) : 'idle', seat: num(s.h, .2, 1.2, .45), held: typeof s.o === 'string' ? s.o.slice(0, 12) : null }); if (isNew) this.fire('joined', o);
+      }
+    }, () => { this.room = null; for (const o of this.others.values()) this.fire('left', o); this.others.clear(); });
+    r.on('chat', m => { if (m.sameTab) return; const t = typeof m.data?.t === 'string' ? m.data.t.slice(0, 200) : ''; if (t) this.fire('chat', this.others.get(m.peer), t); }, () => {});
+    r.on('act', m => { if (!m.sameTab && m.data && typeof m.data.k === 'string') this.fire('act', this.others.get(m.peer), m.data.k, m.data.to === this.me()); }, () => {});
+  }
+  me() { return this.room?.peers().find(p => p.sameTab)?.peer; }
+  live() { try { return !!this.room?.connected(); } catch { return false; } }
+  presence(o) { const k = JSON.stringify(o); if (!this.room || k === this.sent) return; this.sent = k; this.room.presence(o).catch(() => {}); }
+  async emit(topic, data) { if (!this.live()) return false; try { await this.room.emit(topic, data); return true; } catch { return false; } }
+}
