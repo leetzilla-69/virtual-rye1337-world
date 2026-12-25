@@ -18,7 +18,7 @@ export class Net {
     const use = n => sv ? sv.use(n).catch(() => null) : Promise.resolve(null);
     const roomP = use('room').then(r => r && this.joinRoom(r));
     const [db, user] = await wait(Promise.all([use('db'), use('user')]), 9000) || [];
-    if (db && user) { this.uid = await wait(user.id().catch(() => null), 4000); if (this.uid) { this.db = db; this.paths = { me: `data/users/${this.uid}/game`, home: 'world/home', shop: 'world/shop', clock: 'world/clock' }; } }
+    if (db && user) { this.uid = await wait(user.id().catch(() => null), 4000); if (this.uid) { this.db = db; this.paths = { me: `data/users/${this.uid}/game`, home: 'world/home', shop: 'world/shop', clock: 'world/clock', town: 'world/town' }; } }
     return roomP;
   }
   /** Two accounts on one browser must not share a cached character. */

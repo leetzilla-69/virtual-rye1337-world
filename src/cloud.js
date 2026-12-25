@@ -39,6 +39,7 @@ export async function cloud(client) {
   setInterval(() => { const n = Date.now(); if (me.presence.p && (dirty && n - last > 160 || n - last > 8000)) beat(); for (const [q, t] of seen) if (n - t > 22000) drop(q); }, 40);
   addEventListener('pagehide', () => send({ k: 'bye' })); addEventListener('pageshow', e => { if (e.persisted) beat(); });
   const room = { peers: () => [...all.values()], connected: () => up, onPeers: f => { watchers.push(f); setTimeout(tell, 0); }, on: (t, f) => (topics[t] ||= []).push(f), emit: async (t, d) => { if (!up) throw Error('offline'); send({ k: 'ev', t, d }); }, presence: async v => { me.presence = { ...me.presence, ...v }; dirty = true; } };
+  const ask = async body => { try { const { data, error } = await client.functions.invoke('town', { body: { ...body, world, player } }); if (error || !data) return { off: 'error' }; if (data.town) { send({ k: 'rec', r: 'town' }); } return data; } catch { return { off: 'error' }; } };
   const base = location.origin + location.pathname, s = { db, user: { id: async () => id }, room };
-  return { use: async n => s[n] || null, invite: base + '#join-' + world, device: base + `#me-${player}-${world}`, joined, isFull: () => full };
+  return { use: async n => s[n] || null, invite: base + '#join-' + world, device: base + `#me-${player}-${world}`, joined, ask, isFull: () => full };
 }
