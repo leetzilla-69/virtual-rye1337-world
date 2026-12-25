@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5, 26 December 2026
+
+Admin, Players: names, last seen, town and login of every player, with Remove and Let back in.
+
 ## 0.1.4, 25 December 2026
 
 Six-character town codes: **Join a friend** on the first screen and in the phone. All saves reset for a fresh start.
