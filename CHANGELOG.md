@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4, 25 December 2026
+
+Six-character town codes: **Join a friend** on the first screen and in the phone. All saves reset for a fresh start.
+
 ## 0.1.3, 25 December 2026
 
 Optional email accounts that carry progress between devices. Admin panel with player numbers, AI use and switch, announcements, and weather and time for the admin's own world.

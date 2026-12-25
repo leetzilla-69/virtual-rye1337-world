@@ -3,6 +3,8 @@
 import { cleanLook, cleanName } from './logic.js';
 import { cloud } from './cloud.js';
 
+// Raise EPOCH to give everybody a fresh start: each browser drops its old save the next time it opens the game.
+const EPOCH = '2'; try { if (localStorage.getItem('rye1337.epoch') !== EPOCH) { for (const k of Object.keys(localStorage)) if (k.startsWith('rye1337.')) localStorage.removeItem(k); localStorage.setItem('rye1337.epoch', EPOCH); } } catch { /* storage blocked: nothing kept anyway */ }
 const KEY = 'rye1337.', local = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* private mode: the cloud copy still saves */ } } };
 const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, undefined))]);
 const num = (v, a, b, d = 0) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
