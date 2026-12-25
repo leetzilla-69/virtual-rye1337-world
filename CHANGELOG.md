@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0, 26 December 2026
+
+Three more careers: chef, teacher, mechanic. Calendar app with festivals on their real dates and daily gatherings at the church and the temple. Thirty lanterns to find. Goals app. The website now loads new releases by itself instead of keeping an old copy. `docs/PLAN_CHECK.md` compares the game with the original plan.
+
 ## 0.3.1, 26 December 2026
 
 Kadaloram Temple: the inner shrine doors open in prayer hours (06:00 to 12:00 and 16:00 to 21:00), with a lamp and flowers inside, a place to pray and a bell. Police cars that get stuck are replaced.

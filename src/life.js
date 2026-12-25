@@ -30,6 +30,30 @@ export const CAREERS = {
     ['A small cut is bleeding steadily.', ['Press firmly with a clean pad', 'Rinse it for an hour', 'Leave it to the air', 'Tie a string above it'], 'Direct pressure stops most bleeding.'],
     ['The monitor alarm sounds. The patient smiles and waves.', ['Check the patient and the sensor', 'Mute it and leave', 'Switch the monitor off for good', 'Move to another ward'], 'Look at the person first, then the machine. Never just mute.'],
   ] },
+  chef: { name: 'Chef', firm: 'Marina Kitchen', titles: ['Kitchen hand', 'Cook', 'Sous chef', 'Head chef'], pay: [55, 85, 130, 195], intro: 'Orders are up. Hot, clean and on time.', cases: [
+    ['Raw chicken was just cut on the board. Next job: salad.', ['Use a clean board and wash your hands', 'Wipe the board with a cloth', 'Turn the board over', 'Cut faster'], 'Raw meat juice on salad makes people ill. Separate boards, every time.'],
+    ['Table 4 says: "I cannot have peanuts." The satay sauce is made of them.', ['Offer another dish, cooked in a clean pan', 'Scrape the sauce off', 'Say it is only a little', 'Serve it and hope'], 'A trace can be dangerous. Say clearly what is in the food.'],
+    ['Oil in the wok catches fire.', ['Turn off the heat and cover it with a lid', 'Throw water on it', 'Carry it outside', 'Fan it'], 'Water on burning oil explodes into flame. Take away heat and air.'],
+    ['Three orders: a steak, a green salad, and rice that is already cooked. Same table.', ['Start the steak first', 'Dress the salad first', 'Plate the rice first', 'Wait for a fourth order'], 'Start with what takes longest, so all plates land together.'],
+    ['Last night\'s rice stood on the counter until morning.', ['Throw it away', 'Fry it hot', 'Smell it and decide', 'Add chilli'], 'Rice left warm for hours can make you ill, and frying does not fix that.'],
+    ['The curry is too salty. Service starts in ten minutes.', ['Make it bigger with more unsalted base', 'Add more salt', 'Add ice and serve', 'Hide it'], 'You cannot take salt out, but you can spread it out.'],
+  ] },
+  teacher: { name: 'Teacher', firm: 'Rosewood School', titles: ['Classroom assistant', 'Teacher', 'Senior teacher', 'Head teacher'], pay: [55, 85, 130, 190], intro: 'Twenty-six children, one whiteboard.', cases: [
+    ['Half the class got 1/2 + 1/3 = 2/5.', ['Show it again with pieces of the same size', 'Give them the answer', 'Move on', 'Punish them'], 'They added tops and bottoms. Sixths make it visible: 3/6 + 2/6 = 5/6.'],
+    ['Maya always knows the answer. Ben never raises his hand.', ['Give everyone time to think, then ask Ben gently', 'Only ask Maya', 'Tell Ben off', 'Stop asking questions'], 'Thinking time helps the quiet ones most.'],
+    ['Two pupils argue over a pencil and it gets loud.', ['Separate them calmly, then hear both sides', 'Take sides at once', 'Shout louder', 'Leave the room'], 'Calm first. Fairness needs both stories.'],
+    ['An essay is copied from the internet, word for word.', ['Talk with the pupil and let them rewrite it', 'Give full marks', 'Read it out to shame them', 'Ignore it'], 'Teach how to use sources. Shame teaches hiding.'],
+    ['A usually cheerful pupil has been silent all week.', ['Ask quietly if they are all right', 'Announce it to the class', 'Wait until next term', 'Give extra homework'], 'A small private question can open a big door.'],
+    ['What is 15% of 80?', ['12', '15', '8', '20'], 'Ten percent is 8, five percent is 4. Together 12.'],
+  ] },
+  mechanic: { name: 'Mechanic', firm: 'Pit Stop Motors', titles: ['Apprentice', 'Mechanic', 'Senior mechanic', 'Workshop lead'], pay: [55, 90, 135, 200], intro: 'Listen first. Cars usually tell you.', cases: [
+    ['It clicks when you turn the key. The lights are dim.', ['Test the battery', 'Change the tyres', 'Drain the fuel', 'Replace the windscreen'], 'Dim lights and clicking point to a weak battery or a bad connection.'],
+    ['A high squeal each time it brakes.', ['Check the brake pads', 'Turn up the radio', 'Change the oil', 'Add coolant'], 'Many pads squeal on purpose when they are nearly worn out.'],
+    ['The temperature needle is in the red. The driver reaches for the radiator cap.', ['Stop them and let it cool first', 'Open it quickly', 'Pour in cold water now', 'Drive faster to cool it'], 'Hot coolant under pressure burns badly. Wait.'],
+    ['The car is on the jack and you need to go underneath.', ['Put axle stands under it first', 'Be quick', 'Ask someone to hold it', 'Use two bricks'], 'Never trust a jack alone with your life.'],
+    ['It pulls to the left on a straight road.', ['Check tyre pressures, then the alignment', 'Steer right always', 'Change the bulbs', 'Swap the seats'], 'Start with the cheap and simple cause.'],
+    ['A wheel was changed. The customer is ready to leave.', ['Tighten the nuts in a star pattern to the right torque', 'Tighten one nut hard', 'Finger tight is fine', 'Add glue'], 'A star pattern seats the wheel evenly, a torque wrench makes it sure.'],
+  ] },
 };
 export const SHIFT_GAP = 6 * 60000; // real time between two shifts in one career
 export const levelOf = n => n >= 16 ? 3 : n >= 8 ? 2 : n >= 3 ? 1 : 0;
@@ -75,3 +99,23 @@ export function roll(x0, aim, hook, up, frame) {
   }
   const down = pins.filter(p => p.up && Math.hypot(p.x - p.X, p.z - p.Z) > .035).map(p => p.i); return frame ? { down, trail } : { down };
 }
+
+// ---------- lanterns and goals ----------
+/** Thirty small lanterns hidden around the bay. Same places for everybody. [x, z] */
+export const LANTERNS = [[58, 62], [-60, 44], [80, 40], [163, -47], [186, -36], [586, -262], [560, -280], [610, -240], [900, 40], [1150, 9], [-900, -590], [-840, -604], [-1000, -604], [90, -1822], [-240, -1872], [300, -1548], [-520, -1652], [-690, -1446], [986, -462], [940, -505], [-164, -960], [-420, -1000], [240, -1010], [720, -1010], [-614, -260], [-1060, -160], [-300, -560], [-720, -760], [1360, -960], [336, 44]];
+export const GOALS = [
+  ['First pay', 'Finish a shift anywhere', p => Object.values(p.work || {}).some(w => w.n > 0)], ['Promoted', 'Reach level 2 in a career', p => Object.values(p.work || {}).some(w => levelOf(w.n) > 0)], ['Keys in hand', 'Buy a home', p => Object.keys(p.own || {}).some(k => PROPERTY[k]?.kind === 'home')], ['Open for business', 'Buy a business', p => Object.keys(p.own || {}).some(k => PROPERTY[k]?.kind === 'biz')],
+  ['Home cook', 'Cook five meals', p => (p.stats?.cooked || 0) >= 5], ['Gone fishing', 'Catch ten fish', p => (p.fish?.n || 0) >= 10], ['Good roll', 'Score 60 at Bay Lanes', p => (p.stats?.bowl || 0) >= 60], ['Two lights', 'Finish Uncle Lin\'s story', p => (p.story || 0) >= 5], ['Not today', 'Escape the police', p => (p.stats?.escapes || 0) > 0], ['Fast lane', 'Own the Falco', p => !!p.car?.got?.includes(2)], ['Lantern seeker', 'Find ten lanterns', p => (p.lan?.length || 0) >= 10], ['Keeper of the bay', 'Find all thirty lanterns', p => (p.lan?.length || 0) >= 30],
+];
+export const cleanLan = a => [...new Set((Array.isArray(a) ? a : []).filter(i => Number.isInteger(i) && i >= 0 && i < LANTERNS.length))];
+
+// ---------- calendar ----------
+// Real dates. Movable feasts are listed by year; Deepavali 2027 is still marked as to be confirmed in Malaysia.
+export const FESTIVALS = [['2026-12-25', 'Christmas', 'church', 'The church is lit, and everybody is offered cake.'], ['2027-01-15', 'Pongal', 'temple', 'Sweet rice boils over in thanks for the harvest.'], ['2027-01-22', 'Thaipusam', 'temple', 'A long procession, with free water and food along the way.'], ['2027-03-28', 'Easter', 'church', 'A sunrise service, then breakfast together.'], ['2027-10-28', 'Deepavali', 'temple', 'Oil lamps everywhere, open houses and sweets.'], ['2027-12-25', 'Christmas', 'church', 'Carols by candlelight.']];
+const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
+/** Today by the player's own clock, as a day number. */
+export const today = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+export const upcoming = (n = today()) => FESTIVALS.filter(f => dayNo(f[0]) + 2 >= n).map(f => ({ date: f[0], name: f[1], at: f[2], text: f[3], days: dayNo(f[0]) - n }));
+/** The celebration at a place now: from the day itself until two days after. */
+export const festivalNow = (at, n = today()) => upcoming(n).find(f => f.at === at && f.days <= 0) || null;
+export const GATHER = { church: [9, 11, 'Morning service'], temple: [18, 20, 'Evening prayers'] };

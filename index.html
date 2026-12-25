@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-build="dev"><head><meta charset="utf-8">
 <title>Virtual Rye1337 World</title>
 <meta name="claude:search" content="A 3D life simulation game set in Aurelia Bay, a coastal town. Walk a street, live in a flat, shop for groceries, cook with small timing games, decorate, talk to neighbours, deliver parcels and visit the beach. Has day and night, weather, and live two-player play. Similar in spirit to a cosy life sim or open-world sandbox.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -89,6 +89,10 @@ body.driving #keys,body.driving #run{display:none}#radar{position:absolute;left:
 <section id="photo" hidden><div><button id="pClose">Close</button><button class="go" id="pShot">Take photo</button><button id="pSelfie">Selfie</button></div></section>
 <div id="notice" class="pill" role="status" hidden></div>
 <div id="fade"></div>
+<script>
+// Newer release out? Load it. Browsers may keep this page for ten minutes, so the address changes too. Never in the middle of a game: then the phone offers it.
+window.checkBuild = async now => { const b = document.documentElement.dataset.build; if (b === 'dev') return false; try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (!/^[0-9a-f]{10}$/.test(v) || v === b) return false; const u = new URL(location.href); if (now && u.searchParams.get('b') !== v) { u.searchParams.set('b', v); location.replace(u); } return true; } catch { return false; } }; checkBuild(true);
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="./src/main.js"></script>
 </body></html>

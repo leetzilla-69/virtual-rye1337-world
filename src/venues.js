@@ -3,7 +3,7 @@ import * as F from './life.js'; import * as X from './chess.js'; import { makeBu
 
 // [id, name on the sign, x, z near the wall, kind, colour]
 export const SITES = [
-  ['it', 'Bay Systems', 566, -123, 'job', '#17404a'], ['nurse', 'Bay Clinic', 612, -99, 'job', '#1d6f8a'], ['dealer', 'Harbour Motors', 350, -123, 'dealer', '#e4573d'], ['lanes', 'Bay Lanes', 760, -723, 'bowl', '#6a3a78'], ['chess', 'Park Chess Club', 610, -423, 'chess', '#23323a'],
+  ['it', 'Bay Systems', 566, -123, 'job', '#17404a'], ['nurse', 'Bay Clinic', 612, -99, 'job', '#1d6f8a'], ['chef', 'Marina Kitchen', 460, 14, 'job', '#a8432f'], ['teacher', 'Rosewood School', -330, -525, 'job', '#3f6b8a'], ['mechanic', 'Pit Stop Motors', -640, -325, 'job', '#4a4f55'], ['dealer', 'Harbour Motors', 350, -123, 'dealer', '#e4573d'], ['lanes', 'Bay Lanes', 760, -723, 'bowl', '#6a3a78'], ['chess', 'Park Chess Club', 610, -423, 'chess', '#23323a'],
   ['flat', 'Marina flat', 262, 14, 'own', '#2c6e4f'], ['house', 'Rosewood house', -254, -425, 'own', '#2c6e4f'], ['loft', 'Central loft', 660, -323, 'own', '#2c6e4f'], ['cabin', 'Greenfield farmhouse', -5, -872, 'own', '#2c6e4f'],
   ['wash', 'Shine Car Wash', 860, -223, 'own', '#1f7f8c'], ['truck', 'Satay truck', 455, -223, 'own', '#b8653f'], ['garage', 'Ironworks Garage', -510, -225, 'own', '#3c4a50'], ['hotel', 'Hotel Aurelia', 390, 14, 'own', '#8a6a2c'],
 ];
@@ -19,10 +19,14 @@ export function buildVenues(ctx, g, api) {
     const [X, Z] = at(1.4); g.places[name] = [X, Z]; out[id] = [X, Z]; sp.use('site_' + id, X, f.y + 1, Z, 2, () => api.label(id, kind, name), () => api.open(id, kind, name));
   }
   for (const [n, [x, z]] of Object.entries(STOPS)) { b.box('steel', x, .1, z, .08, 2.6, .08).box(sign('BUS', { w: 256, h: 256, bg: '#1f7f8c', font: '700 110px Outfit,sans-serif' }), x, 2.2, z, .62, .62, .06).box('teak', x + 1.5, .5, z, 1.7, .07, .42).box('dark', x + .9, .1, z, .07, .4, .36).box('dark', x + 2.1, .1, z, .07, .4, .36); sp.solid(x + 1.5, .1, z, 1.7, .5, .42, { low: 1 }); sp.use('bus_' + n, x, 1.1, z, 1.8, 'Take the bus', () => api.bus(n)); }
+  // lanterns to find, and gatherings at the church and the temple
+  const lit = F.LANTERNS.map(([x, z], i) => { const q = new Builder(); q.cyl('dark', 0, 0, 0, .16, .16, .05, 8).cyl('ceilLamp', 0, .05, 0, .12, .12, .3, 8).cyl('dark', 0, .35, 0, .17, .05, .12, 8); const m = q.group(), y = api.ground(x, z); m.position.set(x, y + .9, z); scene.add(m); sp.use('lan' + i, x, y + 1, z, 2.2, () => g.p.lan?.includes(i) ? null : 'Take the lantern', () => api.lantern(i)); return m; });
+  api.lit = now => lit.forEach((m, i) => { m.visible = !g.p.lan?.includes(i) && Math.hypot(m.position.x - g.pos.x, m.position.z - g.pos.z) < 160; if (m.visible) m.rotation.y = now / 900 + i; });
+  for (const [k, x, z, y] of [['church', 163, -24, 1.1], ['temple', 204, -56, 1.5]]) sp.use('gather_' + k, x, y, z, 2.6, () => api.gatherLabel(k), () => api.gather(k));
   scene.add(b.group()); return out;
 }
 
-export function venues({ g, ui, sfx, L, pos, busy, need, dressUp, setYaw, net }) {
+export function venues({ g, ui, sfx, L, pos, busy, need, dressUp, setYaw, net, ground }) {
   const p = () => g.p, now = () => Date.now(), btn = (t, on, c = 'go') => el('button', { className: c, text: t, on }), P = t => el('p', { text: t }), money = n => 'A$' + n, spend = (n, what) => { if (n && !L.pay(p(), -n, what, g.t)) { sfx.bad(); ui.toast('You do not have enough money.'); return false; } if (n) sfx.coin(); return true; };
   const fade = (text, mid) => { const f = document.querySelector('#fade'); f.textContent = text; f.style.opacity = 1; ui.close(); g.mode = 'busy'; clearTimeout(g.bt); setTimeout(() => { mid(); g.mode = 'walk'; g.act = 'idle'; f.style.opacity = 0; g.saveMe(); }, 900); };
 
@@ -84,9 +88,15 @@ export function venues({ g, ui, sfx, L, pos, busy, need, dressUp, setYaw, net })
     c.onclick = tap; ui.sheet('Bay Lanes', [sc, c, tx, b]); show(); raf = requestAnimationFrame(loop); ui.bowl = { tap, state: () => ({ phase, balls, anim: !!anim }) };
   }
 
+  // ---------- lanterns, gatherings ----------
+  function lantern(i) { const a = p().lan = F.cleanLan(p().lan); if (a.includes(i)) return; a.push(i); L.pay(p(), 15, 'Lantern', g.t); sfx.ding(); need({ joy: 8 }); ui.big('Lantern', `${a.length} of ${F.LANTERNS.length}, A$15`); if (a.length === F.LANTERNS.length) { L.pay(p(), 1000, 'Keeper of the bay', g.t); ui.toast('Every lantern in the bay. A$1000 from the harbour fund.', 9000); } }
+  const gathering = k => { const f = F.festivalNow(k), [a, b, n] = F.GATHER[k], h = L.minuteOf(g.t) / 60; return f ? f.name : h >= a && h < b ? n : null; };
+  const gatherLabel = k => { const n = gathering(k); return n ? `Join: ${n}` : null; };
+  function gather(k) { const n = gathering(k), f = F.festivalNow(k); if (!n) return; busy('idle', 5, () => { need({ social: 26, joy: 14, food: 16 }); ui.sheet(n, [P(f ? f.text : k === 'church' ? 'A few songs, a short reading, and tea afterwards. Nobody minds who comes.' : 'The bell, the lamps, and a small sweet for everyone who came.'), P('You are welcome here, whatever you believe.'), btn('Thank you', () => ui.close())]); }); sfx.bell(); }
+
   const open = (id, kind) => ({ job: () => shift(id), own: () => owned(id), dealer, chess, bowl: () => bowl(false) })[kind]();
   const label = (id, kind, name) => kind === 'own' ? (p().own?.[id] ? name : `${name}, for sale`) : kind === 'job' ? `Work at ${name}` : name;
-  return { open, label, bus, fish, box, chess, chessNet, owned, sites: SITES };
+  return { open, label, bus, fish, box, chess, chessNet, owned, lantern, gather, gatherLabel, sites: SITES, ground };
 }
 
 // ---------- voice ----------

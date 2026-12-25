@@ -13,6 +13,11 @@ jobs:
         with: { node-version: 22 }
       - run: npm test
       - run: mkdir -p dist && cp -r index.html src dist/ && touch dist/.nojekyll
+      # every release gets new file addresses, so browsers never mix old and new files
+      - run: |
+          V=${GITHUB_SHA::10}; sed -i -E "s#(from|import) '(\./[a-z]+\.js)'#\1 '\2?v=$V'#g" dist/src/*.js
+          sed -i "s#./src/main.js#./src/main.js?v=$V#; s#data-build=\"dev\"#data-build=\"$V\"#" dist/index.html; echo -n "$V" > dist/version.txt
+          grep -q "main.js?v=$V" dist/index.html && grep -q "data-build=\"$V\"" dist/index.html && ! grep -E "from '\./[a-z]+\.js'" dist/src/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
