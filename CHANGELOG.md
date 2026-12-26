@@ -2,6 +2,15 @@
 
 
 
+
+## 0.9.0, 26 December 2026: the Aurelia Star
+
+- The old ferry is now a cruise ship that really sails: Ferry terminal, Palm Island, round Lantern Rock and back, in about eleven minutes, day and night. Everybody sees her in the same place.
+- Board at the new cruise pier and walk around freely while she moves. You can go ashore at both stops.
+- Deck 1: atrium lobby with chandelier and grand staircase, reception, dining room, galley, shop, arcade, theatre. Deck 2: lounge with bar, piano and dance floor, spa, gym, eight cabins, bow and aft terrace. Deck 3: pool, water slide, hot tubs, bar, big screen, hoops, café, bridge. Deck 4: sun sofas and telescopes.
+- The first full restaurant visit in the game: sit down, order, the waiter brings it, eat together.
+- 157 seats, 20 kinds of activity, 33 crew and guests to talk to, souvenirs for the journal.
+
 ## 0.8.0, 26 December 2026: the sea
 
 - The sea is part of the world: 670 m of water south of the promenade with a real seabed. Walk in, swim, float, dive, come up, climb onto jetties. Pools and swimming are visible to friends.

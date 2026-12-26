@@ -81,6 +81,7 @@ The upper hospital storeys are not open. They will be opened floor by floor when
 | 3B City centre | Partly | Market, cafe, clothes at home | Mall, cinema, hotel, bookshop, electronics, night market, rooftop |
 | 3C Entertainment | Partly | Bowling, chess club, arcade games at home | Arcade, karaoke, pool, darts, concerts |
 | 3D Countryside | Partly | Highlands, pass, lookout, farms | Trails, river, lake, camping, cabins, wildlife |
+| Cruise ship | Done | Sails a timetable, four decks, dining, theatre, pool, cabins, bridge | Steering her yourself |
 | 3E Islands | Mostly | Four islands, huts, bar, waterfall, cove | A resort building with rooms |
 | 4 Swimming, snorkelling, diving | Done | See the changelog | |
 | 4 Fishing | Mostly | Beach, jetty, bay, deep water, boats | Cooking different fish differently |
@@ -90,7 +91,7 @@ The upper hospital storeys are not open. They will be opened floor by floor when
 | 6 Indoor activities | Partly | Bowling, chess, home games | Pool, karaoke, cinema, air hockey, darts, table tennis, climbing, mini-golf |
 | 7 Outdoors | Partly | Camera, gallery, selfies, under water | Hiking, camping, cycling |
 | 8 Shared experiences | Mostly | Boats, swimming, fishing, fires, hands, hugs, dancing, food, films, games, plans | Restaurant tables with service, hotel stays |
-| 9 Restaurants | Partly | Cafe, beach bar, takeaway | Full visits: seat, order, served |
+| 9 Restaurants | Partly | Dining room on the ship with full table service, cafe, beach bar, takeaway | The same in the city |
 | 10 Living people | Partly | Neighbours, office, hospital, pedestrians, traffic | Lifeguards, waiters, tourists, people swimming |
 | 11 World calendar | Mostly | Day, weather, thirteen festivals | Fireworks, concerts, night market |
 | 12 Collections | Mostly | Fish, dives, animals, islands, lanterns, photos, plants, pets | Souvenirs |

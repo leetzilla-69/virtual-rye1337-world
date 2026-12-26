@@ -80,3 +80,7 @@ Traffic, police and passers-by run on each device and are not shared. Money is c
 ## The sea
 
 `src/seasim.js` is the sea without drawing: ground height under water and on islands, boats, moorings, fish and where every school is at a given second. `src/seaworld.js` draws it, `src/sea.js` is what you do there. A player sends the position of their boat and, separately, which seat of whose boat they are in, so everybody is drawn exactly in the seat. `src/memory.js` holds the journal and plans.
+
+## The cruise ship
+
+`src/shipsim.js` holds her route and timetable: position and heading are a function of the clock. `src/shipbuild.js` builds her in her own coordinates with her own collision space. While you are aboard, `src/ship.js` keeps your position in ship coordinates, moves and collides you there, and converts to world coordinates every frame, so she can turn and you stay where you stand. Players aboard send their ship coordinates to each other for the same reason.
