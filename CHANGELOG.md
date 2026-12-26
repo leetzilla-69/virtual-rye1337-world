@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 0.7.1, 26 December 2026
+
+- Fixed: indoors the camera could slide into walls when turned. It now stays inside the room and eases in and out at corners.
+- Fixed: flickering surfaces in the passage behind the lobby, in the laundry and on the computer screen.
+
 ## 0.7.0, 26 December 2026
 
 - The flat has nine rooms and a balcony: living room, kitchen, bedroom, bathroom, and new hallway, games room, second bedroom and laundry with storage. A back door leads from the lobby past the parcel lockers and a gym to a garden with a pool, barbecue, vegetable beds, dog garden, swings and an outdoor lounge.
