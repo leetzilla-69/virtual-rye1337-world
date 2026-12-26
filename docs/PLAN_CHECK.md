@@ -50,4 +50,27 @@ Checked on 26 December 2026 against version 0.6.0. "Partly" means some of it can
 
 The upper hospital storeys are not open. They will be opened floor by floor when their departments work.
 
+## Home life prompt
+
+| Part | State | Works | Not built yet |
+|---|---|---|---|
+| Rooms | Mostly | Living, dining, kitchen, two bedrooms, bathroom, hallway, games room, laundry with storage shelves, balcony | A second bathroom, a separate store room |
+| Television | Done | Eight channels, four films, projector, volume, same picture for everybody | More films |
+| Kitchen | Mostly | 23 recipes, fridge, cupboard, stove, oven, microwave, rice cooker, kettle, toaster, blender, coffee machine, sink, dishes | Two people cooking one dish in separate steps |
+| Sleep and bathroom | Done | Night, nap, alarm, reading, shower, bath, teeth, face, hair | |
+| Chores | Done | Laundry, folding, ironing, vacuum, mop, dishes, rubbish, all optional | |
+| Decorating | Mostly | 24 pieces, eight styles, walls, floors, curtains, pictures, lights, permissions | Ceilings, a different colour in each room |
+| Computer | Mostly | Twelve apps, PC workshop, network puzzle | Fixing office tickets from home, file sharing between players |
+| Games | Mostly | Chess, checkers, four in a row, quiz, tiles, racer, bricks | Card games, playing the arcade games side by side |
+| Music | Done | Eight songs, shared playlist, volume, speakers | |
+| Smart home | Done | Lights, curtains, air conditioning, television, speakers, lock, camera, five modes | Timers |
+| Pets | Mostly | Two pets, needs, characters, five tricks, fetch, walks, vet visit | A vet practice to walk into, more kinds |
+| Plants | Done | Three balcony pots, six garden beds, eight plants, watering, plant food, harvest | |
+| Deliveries | Done | Groceries, hot food, goods, furniture, courier, lockers | |
+| Guests | Mostly | Tea, dinner, film, games, birthday, up to four neighbours | Guests who play games with you |
+| Two players | Mostly | Moving in, permissions, shared money, hands, hugs, dancing, food, selfies, games | Lying close on the sofa, carrying things together |
+| Shared places | Mostly | Gym, pool, barbecue, garden, dog garden, playground, outdoor lounge, lockers, lobby | Roof terrace, shared laundry |
+| More homes | Not started | Homes can be bought on the map | Rooms inside them, other flats in the building |
+| Running costs | Done | None, light or realistic, chosen at home | |
+
 Changes from the plan, on purpose: the game runs in a browser instead of Unity, because Unity could not be installed or licensed in the build environment and the owner asked for a website. The repository is public because free website hosting needs it, with the owner's agreement.

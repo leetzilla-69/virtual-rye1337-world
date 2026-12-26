@@ -64,7 +64,7 @@ export function buildStreet(ctx) {
   const hedges = []; ctx.houseDoors = HOUSES.map(([x, no], i) => house(x, -10.4, 1, i, no)); [50, 62, 74].forEach((x, i) => { house(x, -10.4, 1, i + 3, 'No. ' + (20 + i * 2)); house(x, 10.4, -1, i + 1, 'No. ' + (19 + i * 2)); });
   for (const [x, z, w, d] of [[-75, -15, .4, 16], [77.4, -14, .4, 14], [77.4, 14, .4, 14]]) sp.solid(x, 0, z, w, 2, d);
   // back boundary so nobody walks off the set
-  for (const [x0, x1] of [[-76, 29], [43, 78]]) { b.box('teak', (x0 + x1) / 2, 0, -23.5, x1 - x0, 1.9, .1); sp.solid((x0 + x1) / 2, 0, -23.5, x1 - x0, 6, .4, { low: 1 }); }
+  for (const [x0, x1] of [[-76, -7.25], [5.05, 29], [43, 78]]) { b.box('teak', (x0 + x1) / 2, 0, -23.5, x1 - x0, 1.9, .1); sp.solid((x0 + x1) / 2, 0, -23.5, x1 - x0, 6, .4, { low: 1 }); }
 
   // ---- park ----
   const path = pts => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1]))), n = 48, P = [], U = [], I = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n); for (const s of [-1, 1]) { P.push(p.x - t.z * s * 1.1, .008, p.z + t.x * s * 1.1); U.push(0, 0); } if (i) { const k = i * 2; I.push(k - 2, k, k - 1, k - 1, k, k + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.setIndex(I.map((_, i) => I[i - (i % 3) + 2 - (i % 3)])); g.computeVertexNormals(); } b.geo('sand', g); };
@@ -135,8 +135,9 @@ export function buildApartments(ctx) {
   b.box('kerb', -2.5, -.05, -14, 15.4, .2, 10.4); sp.floor(X0, Z0, X1, Z1 + .3, .15);
   // front, ground floor: lobby entrance and window; first floor: balcony door and bedroom window
   wall(b, sp, 'x', Z1, X0, X1, .15, S, 'pl_inner', 'brick', [[-3, -1.4, 0, 2.35], [-6.6, -4.2, .8, 2.4], [.2, 3.6, .8, 2.4]]); glazing(b, sp, 'x', Z1, -6.6, -4.2, .95, 2.55); glazing(b, sp, 'x', Z1, .2, 3.6, .95, 2.55);
-  wall(b, sp, 'x', Z1, X0, X1, F, S, 'pl_inner', 'pl_cream', [[-5.5, -1.5, .02, 2.45], [1.3, 3.9, .85, 2.35], [-9.4, -7.9, .9, 2.3]]); glazing(b, sp, 'x', Z1, -5.5, -3.5, F + .02, F + 2.45, 1); glazing(b, sp, 'x', Z1, 1.3, 3.9, F + .85, F + 2.35, .87); glazing(b, sp, 'x', Z1, -9.4, -7.9, F + .9, F + 2.3, .75);
-  for (const [at, neg, pos] of [[X0, 'pl_cream', 'pl_inner'], [X1, 'pl_inner', 'pl_cream']]) wall(b, sp, 'z', at, Z0, Z1, .15, S * 2, neg, pos); wall(b, sp, 'x', Z0, X0, X1, .15, S * 2, 'pl_cream', 'pl_inner');
+  wall(b, sp, 'x', Z1, X0, -7.2, F, S, 'pl_inner', 'pl_cream', [[-9.4, -7.9, .9, 2.3]]); wall(b, sp, 'x', Z1, -7.2, X1, F, S, 'h_wall', 'pl_cream', [[-5.5, -1.5, .02, 2.45], [1.3, 3.9, .85, 2.35]]); glazing(b, sp, 'x', Z1, -5.5, -3.5, F + .02, F + 2.45, 1); glazing(b, sp, 'x', Z1, 1.3, 3.9, F + .85, F + 2.35, .87); glazing(b, sp, 'x', Z1, -9.4, -7.9, F + .9, F + 2.3, .75);
+  wall(b, sp, 'z', X0, Z0, Z1, .15, S * 2, 'pl_cream', 'pl_inner'); wall(b, sp, 'z', X1, Z0, Z1, .15, S, 'pl_inner', 'pl_cream'); wall(b, sp, 'z', X1, Z0, Z1, F, S, 'h_wall', 'pl_cream');
+  wall(b, sp, 'x', Z0, X0, X1, .15, S, 'pl_cream', 'pl_inner', [[2.2, 3.7, 0, 2.3]]); wall(b, sp, 'x', Z0, X0, -7.2, F, S, 'pl_cream', 'pl_inner'); wall(b, sp, 'x', Z0, -7.2, X1, F, S, 'h_wall', 'h_wall', [[-6.35, -5.2, 0, 2.15]]); // openings to the north wing
   b.box('pl_cream', -2.5, F + S, -14, 15.2, TOP - F - S, 10.2); sp.solid(-2.5, F + S + .1, -14, 15.2, TOP - F - S, 10.2);
   for (const y of [F - .1, F + S - .1, F + S * 2 - .1, TOP - .1]) for (const s of [-1, 1]) b.box('trim', -2.5, y, -14 + s * 5.18, 15.5, .16, .16).box('trim', -2.5 + s * 7.68, y, -14, .16, .16, 10.5); b.box('pl_cream', -2.5, TOP, -14, 15.2, .7, 10.2).box('trim', -2.5, TOP + .7, -14, 15.5, .1, 10.5); b.box('steel', 1, TOP + .8, -15, 2, 1.2, 1.4).cyl('white', -7, TOP + .7, -15, 1.1, 1.1, 1.8, 20);
   // balconies on the upper floors, one real one at our flat

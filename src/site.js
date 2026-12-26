@@ -69,8 +69,8 @@ export class Site {
 
   // ---------- walking grid ----------
   grid(f) {
-    if (this.grids?.[f]) return this.grids[f]; this.grids ||= []; const pad = f ? 0 : 9, nx = Math.ceil((this.w + pad * 2) / CELL), nz = Math.ceil((this.d + pad * 2) / CELL), a = new Uint8Array(nx * nz), x0 = this.x0 - pad, z0 = this.z0 - this.d - pad, y = this.Y(f), R = .3;
-    for (const s of this.sp.solids) { if (s.door || s.y1 < y + .3 || s.y0 > y + 1.6 || s.x1 < x0 || s.x0 > x0 + nx * CELL || s.z1 < z0 || s.z0 > z0 + nz * CELL) continue; for (let i = Math.max(0, Math.ceil((s.x0 - R - x0) / CELL - .5)); i <= Math.min(nx - 1, Math.floor((s.x1 + R - x0) / CELL - .5)); i++) for (let j = Math.max(0, Math.ceil((s.z0 - R - z0) / CELL - .5)); j <= Math.min(nz - 1, Math.floor((s.z1 + R - z0) / CELL - .5)); j++) a[j * nx + i] = 1; }
+    if (this.grids?.[f]) return this.grids[f]; this.grids ||= []; const pad = f ? 0 : 9, nx = Math.ceil((this.w + pad * 2) / CELL), nz = Math.ceil((this.d + pad * 2) / CELL), a = new Uint8Array(nx * nz), x0 = this.x0 - pad, z0 = this.z0 - this.d - pad, y = this.Y(f), R = this.R || .3;
+    for (const s of this.sp.solids) { if (s.door || (s.off && this.R) || s.y1 < y + .3 || s.y0 > y + 1.6 || s.x1 < x0 || s.x0 > x0 + nx * CELL || s.z1 < z0 || s.z0 > z0 + nz * CELL) continue; for (let i = Math.max(0, Math.ceil((s.x0 - R - x0) / CELL - .5)); i <= Math.min(nx - 1, Math.floor((s.x1 + R - x0) / CELL - .5)); i++) for (let j = Math.max(0, Math.ceil((s.z0 - R - z0) / CELL - .5)); j <= Math.min(nz - 1, Math.floor((s.z1 + R - z0) / CELL - .5)); j++) a[j * nx + i] = 1; }
     if (this.floors > 1) for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = x0 + (i + .5) * CELL, z = z0 + (j + .5) * CELL; if (x < this.x0 + 3.4 && x > this.x0 && z < this.z0 - this.d + 8 && z > this.z0 - this.d) a[j * nx + i] = 1; } // people use the lift, not the stairs
     return this.grids[f] = { a, nx, nz, x0, z0 };
   }

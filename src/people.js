@@ -130,6 +130,11 @@ const POSE = {
   exercise: t => { const k = sin(t * .9), j = sin(t * .45); return { legL: [-.45, 0, .2], shinL: [.7, 0, 0], legR: [-.3, 0, -.2], shinR: [.6, 0, 0], chest: [0, j * .5, 0], armL: [-1.1 - k * .3, .4 * j, .5], armR: [-1.1 + k * .3, .4 * j, -.5], foreL: [-.6, 0, 0], foreR: [-.6, 0, 0] }; },
   talk: t => ({ head: [sin(t * 2.1) * .05, 0, 0], armR: [-.3 + sin(t * 2.3) * .12, 0, -.12], foreR: [-1.1 + sin(t * 3.1) * .25, -.2, 0], armL: [0, 0, .1] }),
   pet: t => ({ chest: [.55, 0, 0], legL: [-1.35, 0, .1], shinL: [2.0, 0, 0], legR: [-.6, 0, -.1], shinR: [1.9, 0, 0], armR: [-.95, 0, -.05 + sin(t * 3) * .12], foreR: [-.4, 0, 0], head: [.1, 0, 0] }),
+  handsL: t => ({ armL: [-.12, 0, .34], foreL: [-.2, 0, 0], armR: [sin(t * 1.6) * .02, 0, -.09], head: [0, .3 + sin(t * .4) * .15, 0] }),
+  handsR: t => ({ armR: [-.12, 0, -.34], foreR: [-.2, 0, 0], armL: [sin(t * 1.6) * .02, 0, .09], head: [0, -.3 + sin(t * .4) * .15, 0] }),
+  eat2: t => { const k = .5 + .5 * sin(t * 9); return { chest: [.1, 0, 0], armR: [-.8, 0, -.05], foreR: [-1.95 - k * .12, -.5 + k * .1, 0], armL: [-.35, 0, .12], foreL: [-1.1, .3, 0], head: [.08, 0, 0] }; },
+  jog: t => { const S = sin(t * 10), C = Math.cos(t * 10); return { chest: [.12, S * .15, 0], legL: [-S * .6, 0, 0], legR: [S * .6, 0, 0], shinL: [.3 + Math.max(0, C) * 1.1, 0, 0], shinR: [.3 + Math.max(0, -C) * 1.1, 0, 0], armL: [S * .6, 0, .12], armR: [-S * .6, 0, -.12], foreL: [-1.5, 0, 0], foreR: [-1.5, 0, 0] }; },
+  swim: t => { const S = sin(t * 4), C = Math.cos(t * 4); return { armL: [-2.6 + S * .7, 0, .2], armR: [-2.6 - S * .7, 0, -.2], foreL: [-.3 - Math.max(0, C) * .8, 0, 0], foreR: [-.3 - Math.max(0, -C) * .8, 0, 0], legL: [sin(t * 9) * .3, 0, .04], legR: [-sin(t * 9) * .3, 0, -.04], head: [-.3, S * .4, 0] }; },
   shower: t => ({ armL: [-2.3, 0, .25], armR: [-2.3, 0, -.25], foreL: [-1.5 + sin(t * 5) * .15, 0, 0], foreR: [-1.5 - sin(t * 5) * .15, 0, 0], head: [-.12, 0, 0] }),
 };
 const DROP = { exercise: -.1, pet: -.42, dance: 0 };
@@ -147,12 +152,12 @@ export class Person {
     const sitting = act === 'sit' || act === 'eat' || act === 'type' || act === 'ride' || act?.startsWith('sit');
     if (v > .15) {
       const run = smooth(2.2, 4.4, v), stride = 1.35 + run * 1.15; this.phase += v / this.look.height * dt / stride * Math.PI * 2; const a = this.phase, S = sin(a), C = Math.cos(a), amp = (.46 + run * .28) * smooth(.1, 1.1, v), knee = s => Math.max(0, s) * (.95 + run * .75) + .1 + run * .2;
-      const hold = act === 'carry' || act === 'drink' || act === 'push';
+      const hold = act === 'carry' || act === 'drink' || act === 'push', hand = act === 'handsL' ? 'L' : act === 'handsR' ? 'R' : null;
       P = { hips: [run * .1, S * -.07, C * .025], chest: [.03 + run * .1, S * .16, 0], head: [-run * .1, -S * .08, 0], legL: [-S * amp - run * .12, 0, 0], legR: [S * amp - run * .12, 0, 0], shinL: [knee(C), 0, 0], shinR: [knee(-C), 0, 0], footL: [S * .22 - .05, 0, 0], footR: [-S * .22 - .05, 0, 0], armL: [S * amp * .85, 0, .1], armR: [-S * amp * .85, 0, -.1], foreL: [-.25 - run * 1.15, 0, 0], foreR: [-.25 - run * 1.15, 0, 0] };
-      if (hold) { P.armL = [-.45, 0, .12]; P.foreL = [-1.05, .2, 0]; P.armR = [-.45, 0, -.12]; P.foreR = [-1.05, -.2, 0]; } y = abs(C) * (.022 + run * .05) - .03 - run * .03; k = 1 - Math.exp(-dt * 22);
+      if (hold) { P.armL = [-.45, 0, .12]; P.foreL = [-1.05, .2, 0]; P.armR = [-.45, 0, -.12]; P.foreR = [-1.05, -.2, 0]; } if (hand) { P['arm' + hand] = [-.12, 0, hand === 'L' ? .34 : -.34]; P['fore' + hand] = [-.2, 0, 0]; } y = abs(C) * (.022 + run * .05) - .03 - run * .03; k = 1 - Math.exp(-dt * 22);
     } else { P = (POSE[act] || POSE.idle)(t); y = DROP[act] || 0; if (sitting) y = seat / this.look.height - .85; }
     for (const n in Z) { const r = P[n] || Z[n], q = b[n].rotation; q.x += (r[0] - q.x) * k; q.y += (r[1] - q.y) * k; q.z += (r[2] - q.z) * k; }
     const hp = b.hips.position; hp.y += (.95 + y - hp.y) * k;
-    const lie = (act === 'lie' || act === 'rest') && v < .15; this.mesh.rotation.x += ((lie ? -Math.PI / 2 : 0) - this.mesh.rotation.x) * k; this.mesh.position.y += ((lie ? seat + .12 : 0) - this.mesh.position.y) * k; this.mesh.position.z += ((lie ? .85 : 0) - this.mesh.position.z) * k;
+    const lie = (act === 'lie' || act === 'rest') && v < .15; this.mesh.rotation.x += ((lie ? -Math.PI / 2 : act === 'swim' ? 1.45 : 0) - this.mesh.rotation.x) * k; this.mesh.position.y += ((lie ? seat + .12 : act === 'swim' ? .98 : 0) - this.mesh.position.y) * k; this.mesh.position.z += ((lie ? .85 : 0) - this.mesh.position.z) * k;
   }
 }

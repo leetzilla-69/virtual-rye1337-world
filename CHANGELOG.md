@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0, 26 December 2026
+
+- The flat has nine rooms and a balcony: living room, kitchen, bedroom, bathroom, and new hallway, games room, second bedroom and laundry with storage. A back door leads from the lobby past the parcel lockers and a gym to a garden with a pool, barbecue, vegetable beds, dog garden, swings and an outdoor lounge.
+- Kitchen: 15 new recipes (23 in total), each made on its own appliance, a fridge and cupboard that open, dishes, rubbish.
+- Television with eight channels and four short films, all original and drawn by the game, on a screen or projector. Everybody at home sees the same second. Eight original songs with a shared playlist.
+- Computer with twelve apps, a PC workshop and a home network puzzle. Four in a row, checkers, quiz, sliding tiles and two arcade games; the first three also against a friend.
+- Bath, teeth, hair, naps, alarm, laundry, vacuum, mop, ironing. All optional.
+- Decorating: 24 pieces to buy, place, turn, colour and sell, wall, floor and curtain choices, eight styles, permissions for housemates.
+- Smart home: light, brightness and colour per room, curtains, air conditioning, door lock, door camera, five modes.
+- Cats and dogs with needs, characters, tricks and walks. Nine pots and beds with eight plants.
+- Online orders brought to the door by a courier, parcel lockers, neighbours who visit for tea, dinner, films, games or a birthday.
+- Living together: move in, shared money, hold hands, dance, share food, optional running costs.
+
 ## 0.6.0, 26 December 2026
 
 Bay Hospital is a building you walk into: lobby and registration, triage, emergency department with five bays and a resuscitation room, pharmacy, staff room, and a full ward with twelve beds, nursing station, medicine room and visitor lounge. Patients arrive on foot or by ambulance, wait, are triaged and treated, move to the ward with a porter, eat, recover, sometimes get worse, and go home. 24 staff work three shifts, visitors come in visiting hours. Nursing work: handover, wristbands, observations, medicine checks, call bells, meals, triage, discharge. Seven career steps. Finished tasks reach other players. All people and medicines are invented.

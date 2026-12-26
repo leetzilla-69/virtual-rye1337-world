@@ -59,6 +59,9 @@ export const ITEMS = {
   chicken: P('Chicken', 9, 'counter', 'box', 0xf0b9a2), prawns: P('Prawns', 12, 'counter', 'box', 0xee8a68), fish: P('Sea bass', 11, 'counter', 'box', 0x9db4be),
   rice: P('Rice', 6, 'pantry', 'bag', 0xf2ead6), noodles: P('Noodles', 3, 'pantry', 'bag', 0xe2b63c), pasta: P('Pasta', 4, 'pantry', 'box', 0x2f64a8), coconut: P('Coconut milk', 3, 'pantry', 'can', 0xffffff),
   spices: P('Curry spices', 4, 'pantry', 'can', 0xc9571f), soy: P('Soy sauce', 3, 'pantry', 'bottle', 0x3a1f16),
+  potato: P('Potatoes', 3, 'produce', 'ball', 0xc9a062), cucumber: P('Cucumber', 2, 'produce', 'ball', 0x5a8f3c, 6), herbs: P('Fresh herbs', 2, 'produce', 'ball', 0x4f8a3a),
+  cheese: P('Cheese', 5, 'chilled', 'box', 0xf0c040, 10), beef: P('Beef', 11, 'counter', 'box', 0xb5403a), anchovy: P('Crispy anchovies', 3, 'counter', 'bag', 0xb08850), peanuts: P('Peanuts', 2, 'pantry', 'bag', 0xc48a50, 8),
+  flour: P('Flour', 3, 'pantry', 'bag', 0xf4efe4), sugar: P('Palm sugar', 3, 'pantry', 'box', 0x9a5f2c), lentils: P('Lentils', 3, 'pantry', 'bag', 0xe0a040), coffee: P('Ground coffee', 6, 'drinks', 'bag', 0x4a2f20), icecream: P('Vanilla ice cream', 6, 'chilled', 'carton', 0xfbf1d8, 14),
   bread: P('Bread loaf', 4, 'bakery', 'bag', 0xc98a4b, 10), kaya: P('Kaya jam', 5, 'bakery', 'can', 0x7a9a4a), croissant: P('Croissant', 3, 'bakery', 'bag', 0xd99a4e, 16),
   tea: P('Black tea', 4, 'drinks', 'box', 0x8a2f24), juice: P('Orange juice', 4, 'drinks', 'carton', 0xf08a24, 6), chips: P('Prawn crackers', 3, 'drinks', 'bag', 0xe0483a, 10),
 };
@@ -73,6 +76,21 @@ export const RECIPES = {
   pasta:   { name: 'Tomato pasta',          use: ['pasta', 'tomato', 'onion'],            steps: ['chop', 'cook'],         food: 52, joy: 14, color: 0xd4502c, min: 24 },
   curry:   { name: 'Coconut chicken curry', use: ['chicken', 'coconut', 'spices', 'rice'],steps: ['chop', 'cook', 'season'], food: 74, joy: 24, color: 0xc9782a, min: 40 },
   prawnmee:{ name: 'Prawn noodles',         use: ['noodles', 'prawns', 'chilli', 'soy'],  steps: ['chop', 'cook', 'season'], food: 68, joy: 24, color: 0xdb6a34, min: 30 },
+  nasilemak:{ name: 'Nasi lemak',          use: ['rice', 'coconut', 'eggs', 'anchovy', 'peanuts', 'chilli'], steps: ['boil', 'chop', 'cook'], food: 72, joy: 30, color: 0xf3ecd8, min: 40, cat: 'breakfast', by: 'rice' },
+  roti:    { name: 'Roti canai with dhal',  use: ['flour', 'butter', 'lentils', 'spices'], steps: ['knead', 'cook'],       food: 58, joy: 26, color: 0xe2b86a, min: 35, cat: 'breakfast' },
+  pancakes:{ name: 'Banana pancakes',       use: ['flour', 'eggs', 'milk', 'banana'],     steps: ['mix', 'cook'],          food: 46, joy: 22, color: 0xe0ae5c, min: 18, cat: 'breakfast' },
+  smoothie:{ name: 'Mango smoothie',        use: ['mango', 'milk'],                       steps: ['blend'],                food: 20, joy: 18, color: 0xf2b84a, min: 5, cat: 'drinks', by: 'blender', drink: 1 },
+  coffee:  { name: 'White coffee',          use: ['coffee', 'milk'],                      steps: ['press'],                food: 6,  joy: 14, energy: 16, color: 0xb98a62, min: 4, cat: 'drinks', by: 'coffee', drink: 1 },
+  teao:    { name: 'Hot tea',               use: ['tea'],                                 steps: ['boil'],                 food: 3,  joy: 10, energy: 8, color: 0xa5502c, min: 4, cat: 'drinks', by: 'kettle', drink: 1 },
+  sandwich:{ name: 'Cheese and cucumber sandwich', use: ['bread', 'cheese', 'cucumber'],  steps: ['chop'],                 food: 34, joy: 10, color: 0xe6c890, min: 6, cat: 'snacks', by: 'board' },
+  popcorn: { name: 'Hot cheese toast',      use: ['bread', 'cheese'],                     steps: ['heat'],                 food: 28, joy: 14, color: 0xf0b040, min: 3, cat: 'snacks', by: 'micro' },
+  fries:   { name: 'Oven potatoes',         use: ['potato', 'herbs'],                     steps: ['chop', 'bake'],         food: 38, joy: 18, color: 0xe5b04e, min: 30, cat: 'snacks', by: 'oven' },
+  burger:  { name: 'Home burger',           use: ['beef', 'bread', 'cheese', 'tomato'],   steps: ['chop', 'cook'],         food: 66, joy: 28, color: 0x9a5a34, min: 24, cat: 'comfort' },
+  soup:    { name: 'Chicken soup',          use: ['chicken', 'potato', 'onion', 'herbs'], steps: ['chop', 'boil', 'season'], food: 58, joy: 22, color: 0xe6c070, min: 45, cat: 'comfort' },
+  ayam:    { name: 'Ayam masak merah',      use: ['chicken', 'tomato', 'chilli', 'spices', 'rice'], steps: ['chop', 'cook', 'season'], food: 76, joy: 28, color: 0xc03a24, min: 45, cat: 'dinner' },
+  dhal:    { name: 'Dhal curry with rice',  use: ['lentils', 'spices', 'tomato', 'rice'], steps: ['chop', 'boil', 'season'], food: 62, joy: 20, color: 0xe0a030, min: 35, cat: 'dinner' },
+  pie:     { name: 'Banana cake',           use: ['banana', 'flour', 'eggs', 'butter', 'sugar'], steps: ['mix', 'bake'],   food: 34, joy: 34, color: 0xc08a4a, min: 50, cat: 'desserts', by: 'oven' },
+  cendol:  { name: 'Cendol',                use: ['coconut', 'sugar', 'icecream'],        steps: ['mix'],                  food: 22, joy: 32, color: 0xcfe0b0, min: 8, cat: 'desserts', by: 'board' },
   bass:    { name: 'Lime sea bass',         use: ['fish', 'lime', 'chilli', 'rice'],      steps: ['chop', 'cook', 'season'], food: 70, joy: 26, color: 0xe3dcc0, min: 34 },
 };
 export const CAFE = { kopi: { name: 'Iced kopi', price: 4, food: 4, energy: 14, joy: 6 }, latte: { name: 'Flat white', price: 6, food: 5, energy: 16, joy: 8 }, tart: { name: 'Coconut tart', price: 5, food: 18, energy: 2, joy: 12 } };
@@ -155,7 +173,7 @@ export const newPlayer = () => ({
   v: SAVE_VERSION, name: '', look: defaultLook(), money: 120, bag: {}, ledger: [], needs: { food: 62, energy: 92, clean: 70, joy: 60, social: 50 },
   npc: {}, stats: { cooked: 0, delivered: 0, best: {} }, seen: {}, job: null, story: 0, settings: { pace: 'relaxed', quality: 'auto', sound: true, sens: 1 }, pos: null, savedAt: 0,
 });
-export const newHome = () => ({ v: SAVE_VERSION, fridge: { eggs: 1, bread: 1, tea: 1 }, dishes: [], furniture: {}, lights: true, tv: false, music: false, savedAt: 0 });
+export const newHome = () => ({ v: SAVE_VERSION, fridge: { eggs: 1, bread: 1, tea: 1 }, dishes: [], furniture: {}, life: {}, lights: true, tv: false, music: false, savedAt: 0 });
 /** Fills gaps left by older versions, and drops values that cannot be right. */
 export function migrate(save, fresh) {
   if (!save || typeof save !== 'object') return fresh;
