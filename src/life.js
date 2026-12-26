@@ -54,9 +54,6 @@ export const PAINTS = { Coral: 0xe4573d, Sea: 0x1f7f8c, Ink: 0x1c2830, Pearl: 0x
 export const cleanCar = c => ({ kind: [0, 1, 2].includes(c?.kind) ? c.kind : 1, color: Object.values(PAINTS).includes(c?.color) ? c.color : PAINTS.Coral, got: [...new Set([1, ...(Array.isArray(c?.got) ? c.got : [])].filter(k => [0, 1, 2].includes(k)))] });
 
 // ---------- fishing ----------
-export const FISH = { sardine: ['Sardine', 4, 14, 22], mackerel: ['Mackerel', 9, 24, 40], squid: ['Squid', 14, 18, 35, 'night'], snapper: ['Red snapper', 22, 30, 62], bass: ['Sea bass', 30, 40, 85], ray: ['Stingray', 38, 50, 110, 'night'], tuna: ['Yellowfin tuna', 75, 80, 160], boot: ['Old boot', 0, 28, 28] };
-export function catchFish(score, night, r = Math.random) { if (score < .3) return null; if (r() < .06) return { id: 'boot', cm: 28, price: 0 }; const ids = Object.keys(FISH).filter(k => k !== 'boot' && (!FISH[k][4] || night)), k = clamp(r() * .75 + score * .3, 0, .999), id = ids[Math.floor(k * k * ids.length)], [, v, a, b] = FISH[id], f = clamp(r() * .6 + score * .4, 0, 1); return { id, cm: Math.round(a + (b - a) * f), price: Math.round(v * (.7 + f * .7)) }; }
-
 // ---------- bowling ----------
 /** Total for the balls thrown so far, by the real rules, for a game of `frames` frames. */
 export function bowlScore(balls, frames = 5) { let s = 0, i = 0; for (let f = 0; f < frames; f++) { const a = balls[i] || 0, b = balls[i + 1] || 0, c = balls[i + 2] || 0; if (a === 10) { s += 10 + b + c; i++; } else if (a + b === 10) { s += 10 + c; i += 2; } else { s += a + b; i += 2; } } return s; }

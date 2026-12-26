@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { M, canvasTex, windU } from './build.js';
 import { minuteOf, hash } from './logic.js';
+import { ISLANDS } from './seasim.js';
 
 const lerp = (a, b, k) => a + (b - a) * k, sat = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), C = h => new THREE.Color(h);
 // [sun height, zenith, horizon, sunlight, sun power, ambient sky, ambient ground, ambient power]
@@ -47,8 +48,8 @@ export class Environment {
     g.putImageData(im, 0, 0); const t = this.seaN = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(420, 90); t.anisotropy = 8;
     const m = this.seaM = new THREE.MeshStandardMaterial({ color: 0x1d6f80, roughness: .12, metalness: .15, normalMap: t, normalScale: new THREE.Vector2(.34, .34), transparent: true, opacity: .93, envMapIntensity: 1.15 });
     const uT = this.seaT = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uT = uT; s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = 'varying vec3 vW;uniform float uT;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      float sh=vW.z-54.2-sin(vW.x*.13+uT*.25)*.7-sin(vW.x*.41)*.35-sin(uT*.7)*.9;float w1=smoothstep(1.3,.0,abs(sh-.4))*(.6+.4*sin(vW.x*3.1+sin(vW.x*.7)*4.));float w2=smoothstep(.7,.0,abs(sh-6.-sin(uT*.5+vW.x*.05)*1.6))*.45;
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.68,.66),smoothstep(26.,0.,sh)*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),clamp(w1+w2,0.,.85));diffuseColor.a=mix(diffuseColor.a,.55,smoothstep(9.,0.,sh));if(sh<-.4)discard;`); };
+      float sh=vW.z-54.2-sin(vW.x*.13+uT*.25)*.7-sin(vW.x*.41)*.35-sin(uT*.7)*.9;${ISLANDS.map(i => `{vec2 q=vW.xz-vec2(${i.x.toFixed(1)},${i.z.toFixed(1)});float l=length(q);if(l<${(i.r + 60).toFixed(1)}){float a=atan(q.y,q.x);float R=${i.r.toFixed(1)}*(1.+.09*sin(3.*a+${i.p.toFixed(3)})+.05*sin(5.*a+${(i.p * 2.3).toFixed(3)}));float m=l-R;${i.bay ? `m=max(m,${i.bay[2].toFixed(1)}-length(vW.xz-vec2(${i.bay[0].toFixed(1)},${i.bay[1].toFixed(1)})));` : ''}sh=min(sh,m-3.6-sin(a*9.+uT*.4)*.6-sin(uT*.7)*.8);}}`).join('')}float w1=smoothstep(1.3,.0,abs(sh-.4))*(.6+.4*sin(vW.x*3.1+sin(vW.x*.7)*4.));float w2=smoothstep(.7,.0,abs(sh-6.-sin(uT*.5+vW.x*.05)*1.6))*.45;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.68,.66),smoothstep(26.,0.,sh)*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),clamp(w1+w2,0.,.85));diffuseColor.a=mix(diffuseColor.a,.55,smoothstep(9.,0.,sh));if(sh<-.4&&vW.z<60.)discard;`); };
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(4200, 900), m); sea.rotation.x = -Math.PI / 2; sea.position.set(30, -.22, 502); sea.renderOrder = 1; this.scene.add(sea);
   }
   makeRain() {

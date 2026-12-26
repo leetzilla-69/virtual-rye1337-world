@@ -1,6 +1,7 @@
 // Saving and shared presence. Everything degrades to a local, single-player world when the
 // platform services are missing. The rest of the game only talks to this module.
 import { cleanLook, cleanName } from './logic.js';
+import { KINDS } from './seasim.js';
 import { cloud } from './cloud.js';
 
 // Raise EPOCH to give everybody a fresh start: each browser drops its old save the next time it opens the game.
@@ -44,9 +45,9 @@ export class Net {
     this.room = r; r.onPeers(c => {
       for (const p of c.left) { const o = this.others.get(p.peer); if (o) { this.others.delete(p.peer); this.fire('left', o); } }
       for (const p of c.peers) {
-        if (p.sameTab || p.kind !== 'viewer') continue; const s = p.presence; if (!Array.isArray(s.p)) continue; let o = this.others.get(p.peer); const look = JSON.stringify(s.l), isNew = !o; if (!o) this.others.set(p.peer, o = { peer: p.peer, x: num(s.p[0], -1500, 1500), y: num(s.p[1], -3, 200), z: num(s.p[2], -2200, 80), r: 0 });
+        if (p.sameTab || p.kind !== 'viewer') continue; const s = p.presence; if (!Array.isArray(s.p)) continue; let o = this.others.get(p.peer); const look = JSON.stringify(s.l), isNew = !o; if (!o) this.others.set(p.peer, o = { peer: p.peer, x: num(s.p[0], -1500, 1500), y: num(s.p[1], -45, 200), z: num(s.p[2], -2200, 760), r: 0 });
         o.name = cleanName(s.n); if (look !== o.lookKey) { o.lookKey = look; o.look = cleanLook(s.l); o.newLook = true; }
-        Object.assign(o, { tx: num(s.p[0], -1500, 1500), ty: num(s.p[1], -3, 200), tz: num(s.p[2], -2200, 80), tr: Math.atan2(Math.sin(num(s.p[3], -1e4, 1e4)), Math.cos(num(s.p[3], -1e4, 1e4))), car: Array.isArray(s.c) && [0, 1, 2].includes(s.c[0]) && Number.isInteger(s.c[1]) && s.c[1] >= 0 && s.c[1] <= 0xffffff ? [s.c[0], s.c[1]] : null, speed: num(s.v, 0, 7), act: typeof s.a === 'string' ? s.a.slice(0, 12) : 'idle', seat: num(s.h, .2, 1.2, .45), held: typeof s.o === 'string' ? s.o.slice(0, 12) : null, job: s.j === 'it' || s.j === 'hos' ? s.j : null }); if (isNew) this.fire('joined', o);
+        Object.assign(o, { tx: num(s.p[0], -1500, 1500), ty: num(s.p[1], -45, 200), tz: num(s.p[2], -2200, 760), tr: Math.atan2(Math.sin(num(s.p[3], -1e4, 1e4)), Math.cos(num(s.p[3], -1e4, 1e4))), car: Array.isArray(s.c) && [0, 1, 2].includes(s.c[0]) && Number.isInteger(s.c[1]) && s.c[1] >= 0 && s.c[1] <= 0xffffff ? [s.c[0], s.c[1]] : null, speed: num(s.v, 0, 7), act: typeof s.a === 'string' ? s.a.slice(0, 12) : 'idle', seat: num(s.h, .2, 1.2, .45), held: typeof s.o === 'string' ? s.o.slice(0, 12) : null, boat: Array.isArray(s.b) && KINDS[s.b[0]] && s.b.length === 6 && s.b.every(Number.isFinite) ? { k: KINDS[s.b[0]], x: num(s.b[1], -1500, 1500), z: num(s.b[2], 40, 760), r: Math.atan2(Math.sin(s.b[3]), Math.cos(s.b[3])), v: num(s.b[4], -10, 40), slot: s.b[5] | 0 } : null, ride: Array.isArray(s.s) && typeof s.s[0] === 'string' && Number.isInteger(s.s[1]) && s.s[1] >= 0 && s.s[1] < 8 ? [s.s[0].slice(0, 80), s.s[1]] : null, gear: s.e === 'snorkel' || s.e === 'scuba' ? s.e : 'none', job: s.j === 'it' || s.j === 'hos' ? s.j : null }); if (isNew) this.fire('joined', o);
       }
     }, () => { this.room = null; for (const o of this.others.values()) this.fire('left', o); this.others.clear(); });
     r.on('chat', m => { if (m.sameTab) return; const t = typeof m.data?.t === 'string' ? m.data.t.slice(0, 200) : ''; if (t) this.fire('chat', this.others.get(m.peer), t); }, () => {});

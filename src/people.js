@@ -135,6 +135,16 @@ const POSE = {
   eat2: t => { const k = .5 + .5 * sin(t * 9); return { chest: [.1, 0, 0], armR: [-.8, 0, -.05], foreR: [-1.95 - k * .12, -.5 + k * .1, 0], armL: [-.35, 0, .12], foreL: [-1.1, .3, 0], head: [.08, 0, 0] }; },
   jog: t => { const S = sin(t * 10), C = Math.cos(t * 10); return { chest: [.12, S * .15, 0], legL: [-S * .6, 0, 0], legR: [S * .6, 0, 0], shinL: [.3 + Math.max(0, C) * 1.1, 0, 0], shinR: [.3 + Math.max(0, -C) * 1.1, 0, 0], armL: [S * .6, 0, .12], armR: [-S * .6, 0, -.12], foreL: [-1.5, 0, 0], foreR: [-1.5, 0, 0] }; },
   swim: t => { const S = sin(t * 4), C = Math.cos(t * 4); return { armL: [-2.6 + S * .7, 0, .2], armR: [-2.6 - S * .7, 0, -.2], foreL: [-.3 - Math.max(0, C) * .8, 0, 0], foreR: [-.3 - Math.max(0, -C) * .8, 0, 0], legL: [sin(t * 9) * .3, 0, .04], legR: [-sin(t * 9) * .3, 0, -.04], head: [-.3, S * .4, 0] }; },
+  tread: t => ({ armL: [-.7 + sin(t * 2.4) * .2, 0, 1.0 + sin(t * 2.4) * .3], armR: [-.7 + sin(t * 2.4) * .2, 0, -1.0 - sin(t * 2.4) * .3], foreL: [-.6, 0, 0], foreR: [-.6, 0, 0], legL: [-.5 + sin(t * 3) * .35, 0, .15], legR: [-.5 - sin(t * 3) * .35, 0, -.15], shinL: [.9, 0, 0], shinR: [.9, 0, 0], head: [-.12, sin(t * .5) * .4, 0] }),
+  dive: t => ({ armL: [-.05, 0, .18], armR: [-.05, 0, -.18], foreL: [-.15, 0, 0], foreR: [-.15, 0, 0], legL: [sin(t * 6) * .34, 0, .04], legR: [-sin(t * 6) * .34, 0, -.04], shinL: [.15 + Math.max(0, sin(t * 6 + .8)) * .3, 0, 0], shinR: [.15 + Math.max(0, -sin(t * 6 + .8)) * .3, 0, 0], footL: [.5, 0, 0], footR: [.5, 0, 0], head: [-.75, sin(t * .5) * .15, 0] }),
+  hover: t => ({ armL: [-.8, 0, .7 + sin(t * 1.3) * .15], armR: [-.8, 0, -.7 - sin(t * 1.3) * .15], foreL: [-.7, 0, 0], foreR: [-.7, 0, 0], legL: [.1 + sin(t * 1.6) * .15, 0, .1], legR: [.1 - sin(t * 1.6) * .15, 0, -.1], shinL: [.6, 0, 0], shinR: [.6, 0, 0], head: [-.6, sin(t * .4) * .3, 0] }),
+  sitpaddle: t => { const k = sin(t * 3.4); return { ...SIT, legL: [-1.35, 0, .12], legR: [-1.35, 0, -.12], shinL: [.35, 0, 0], shinR: [.35, 0, 0], chest: [.1, k * .35, 0], armL: [-1.1 + k * .35, 0, .35], armR: [-1.1 - k * .35, 0, -.35], foreL: [-.7, .3, 0], foreR: [-.7, -.3, 0] }; },
+  standpaddle: t => { const k = sin(t * 2.6); return { chest: [.22 + k * .1, .25, 0], armR: [-1.25 + k * .4, 0, -.05], foreR: [-.35, 0, 0], armL: [-1.7 + k * .3, -.4, .1], foreL: [-.8, .5, 0], legL: [-.15, 0, .16], legR: [-.15, 0, -.16], shinL: [.3, 0, 0], shinR: [.3, 0, 0] }; },
+  standrest: t => ({ armR: [-.9, 0, -.05], foreR: [-.7, 0, 0], armL: [-1.1, -.3, .1], foreL: [-1.0, .4, 0], legL: [-.08, 0, .16], legR: [-.08, 0, -.16], shinL: [.16, 0, 0], shinR: [.16, 0, 0], head: [0, sin(t * .4) * .3, 0] }),
+  sithelm: t => ({ ...SIT, armL: [-.95, 0, .12], armR: [-.95 + sin(t * .9) * .05, 0, -.12], foreL: [-.75, .15, 0], foreR: [-.75, -.15, 0], head: [0, sin(t * .3) * .2, 0] }),
+  helmstand: t => ({ armL: [-.8, 0, .14], armR: [-.8 + sin(t * .9) * .05, 0, -.14], foreL: [-.75, .15, 0], foreR: [-.75, -.15, 0], legL: [0, 0, .09], legR: [0, 0, -.09], head: [0, sin(t * .3) * .25, 0] }),
+  fish: t => ({ chest: [.03, 0, 0], armR: [-.85 + sin(t * .9) * .03, 0, -.12], foreR: [-.75, -.2, 0], armL: [-.75, 0, .1], foreL: [-1.15, .55, 0], head: [.1, sin(t * .35) * .15, 0] }),
+  sitfish: t => ({ ...SIT, armR: [-.95 + sin(t * .9) * .03, 0, -.12], foreR: [-.65, -.2, 0], armL: [-.8, 0, .1], foreL: [-1.1, .55, 0] }),
   shower: t => ({ armL: [-2.3, 0, .25], armR: [-2.3, 0, -.25], foreL: [-1.5 + sin(t * 5) * .15, 0, 0], foreR: [-1.5 - sin(t * 5) * .15, 0, 0], head: [-.12, 0, 0] }),
 };
 const DROP = { exercise: -.1, pet: -.42, dance: 0 };
@@ -143,9 +153,13 @@ export class Person {
   constructor(look) { this.root = new THREE.Group(); this.phase = 0; this.act = 'idle'; this.t = hash(Math.random() * 1e6 | 0) * 20; this.speed = 0; this.held = null; this.dress(look); }
   dress(look) {
     if (this.mesh) { this.root.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); }
-    this.look = look; const [m, bones] = sculpt(look).mesh(); this.mesh = m; this.b = Object.fromEntries(BONES.map((b, i) => [b[0], bones[i]])); m.scale.set(look.height * (.5 + look.build / 2), look.height, look.height); this.root.add(m); if (this.held) this.b.handR.add(this.held);
+    this.look = look; const [m, bones] = sculpt(look).mesh(); this.mesh = m; this.b = Object.fromEntries(BONES.map((b, i) => [b[0], bones[i]])); m.scale.set(look.height * (.5 + look.build / 2), look.height, look.height); this.root.add(m); if (this.gearK) { const k = this.gearK; this.gearK = null; this.gear(k); } if (this.held) this.b.handR.add(this.held);
   }
   hold(obj) { if (this.held) this.b.handR.remove(this.held); this.held = obj; if (obj) this.b.handR.add(obj); }
+  /** Mask and snorkel, and for scuba a tank. Only worn in the water. */
+  gear(k) { if (this.gearK === k && this.gearO?.[0]?.parent?.parent === (k === 'none' ? undefined : this.b.head.parent)) return; for (const o of this.gearO || []) o.parent?.remove(o); this.gearO = []; this.gearK = k; if (k === 'none') return; const mk = (c, r = .5, t = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, transparent: t < 1, opacity: t }), add = (bone, geo, mt, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, mt), B = BONES[IX[bone]]; o.position.set(x - B[2], y - B[3], z - B[4]); o.rotation.x = rx; o.castShadow = true; const g = new THREE.Group(); g.add(o); this.b[bone].add(g); this.gearO.push(g); g.visible = false; return g; }; const dark = mk(0x20272b), c = k === 'scuba' ? 0xf2c93a : 0xe4573d;
+    add('head', new THREE.BoxGeometry(.17, .075, .06), dark, 0, 1.628, .098); add('head', new THREE.BoxGeometry(.15, .055, .01), mk(0x9fd8e0, .1, .75), 0, 1.628, .131); if (k === 'snorkel') add('head', new THREE.CylinderGeometry(.012, .012, .32, 7), mk(c), .115, 1.7, .03); else { add('chest', new THREE.CylinderGeometry(.085, .085, .46, 14), mk(c, .3), 0, 1.22, -.2); add('chest', new THREE.SphereGeometry(.085, 14, 8), mk(c, .3), 0, 1.45, -.2); add('chest', new THREE.BoxGeometry(.3, .4, .06), dark, 0, 1.22, -.12); } for (const [b, x] of [['footL', .092], ['footR', -.092]]) { add(b, new THREE.BoxGeometry(.13, .02, .42), mk(c), x, .02, .24); } }
+  wet(on) { for (const o of this.gearO || []) o.visible = on; }
   /** seat = height of the seat above the feet when sitting */
   update(dt, act, speed, seat = .45) {
     this.t += dt; this.speed += (speed - this.speed) * Math.min(1, dt * 10); const v = this.speed, t = this.t, b = this.b; let P, y = 0, k = 1 - Math.exp(-dt * 11);
@@ -158,6 +172,6 @@ export class Person {
     } else { P = (POSE[act] || POSE.idle)(t); y = DROP[act] || 0; if (sitting) y = seat / this.look.height - .85; }
     for (const n in Z) { const r = P[n] || Z[n], q = b[n].rotation; q.x += (r[0] - q.x) * k; q.y += (r[1] - q.y) * k; q.z += (r[2] - q.z) * k; }
     const hp = b.hips.position; hp.y += (.95 + y - hp.y) * k;
-    const lie = (act === 'lie' || act === 'rest') && v < .15; this.mesh.rotation.x += ((lie ? -Math.PI / 2 : act === 'swim' ? 1.45 : 0) - this.mesh.rotation.x) * k; this.mesh.position.y += ((lie ? seat + .12 : act === 'swim' ? .98 : 0) - this.mesh.position.y) * k; this.mesh.position.z += ((lie ? .85 : 0) - this.mesh.position.z) * k;
+    const lie = (act === 'lie' || act === 'rest') && v < .15; this.mesh.rotation.x += ((lie ? -Math.PI / 2 : act === 'swim' || act === 'dive' ? 1.45 : act === 'hover' ? 1.15 : 0) - this.mesh.rotation.x) * k; this.mesh.position.y += ((lie ? seat + .12 : act === 'swim' || act === 'dive' ? .98 : act === 'hover' ? .85 : 0) - this.mesh.position.y) * k; this.mesh.position.z += ((lie ? .85 : 0) - this.mesh.position.z) * k;
   }
 }

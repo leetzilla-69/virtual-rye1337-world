@@ -73,4 +73,29 @@ The upper hospital storeys are not open. They will be opened floor by floor when
 | More homes | Not started | Homes can be bought on the map | Rooms inside them, other flats in the building |
 | Running costs | Done | None, light or realistic, chosen at home | |
 
+## Living world prompt
+
+| Part | State | Works | Not built yet |
+|---|---|---|---|
+| 3A Marina and coast | Mostly | Beaches, marina, piers, islands, lighthouse, cave, hidden beach, beach bar, boat hire, diving centre | Beach club, more seafront restaurants |
+| 3B City centre | Partly | Market, cafe, clothes at home | Mall, cinema, hotel, bookshop, electronics, night market, rooftop |
+| 3C Entertainment | Partly | Bowling, chess club, arcade games at home | Arcade, karaoke, pool, darts, concerts |
+| 3D Countryside | Partly | Highlands, pass, lookout, farms | Trails, river, lake, camping, cabins, wildlife |
+| 3E Islands | Mostly | Four islands, huts, bar, waterfall, cove | A resort building with rooms |
+| 4 Swimming, snorkelling, diving | Done | See the changelog | |
+| 4 Fishing | Mostly | Beach, jetty, bay, deep water, boats | Cooking different fish differently |
+| 4 Boats | Mostly | Eight kinds, seats, wake, hire, buying, sharing, handing over | Dinghy storage, anchors, boat colours |
+| 4 Other water activities | Not started | | Parasailing, volleyball, beach football, races |
+| 5 Road trips | Partly | Cars, passengers, buses, pass road | Motorbikes, scooters, bicycles, taxis, fuel, indicators, rest stops |
+| 6 Indoor activities | Partly | Bowling, chess, home games | Pool, karaoke, cinema, air hockey, darts, table tennis, climbing, mini-golf |
+| 7 Outdoors | Partly | Camera, gallery, selfies, under water | Hiking, camping, cycling |
+| 8 Shared experiences | Mostly | Boats, swimming, fishing, fires, hands, hugs, dancing, food, films, games, plans | Restaurant tables with service, hotel stays |
+| 9 Restaurants | Partly | Cafe, beach bar, takeaway | Full visits: seat, order, served |
+| 10 Living people | Partly | Neighbours, office, hospital, pedestrians, traffic | Lifeguards, waiters, tourists, people swimming |
+| 11 World calendar | Mostly | Day, weather, thirteen festivals | Fireworks, concerts, night market |
+| 12 Collections | Mostly | Fish, dives, animals, islands, lanterns, photos, plants, pets | Souvenirs |
+| 13 Phone | Mostly | Map, journal, plans, camera, messages, calendar, weather | Restaurant and activity directory, friends list |
+| 14 Shared world | Partly | Movement, boats, passengers, home, activities | A server that decides important things |
+
+
 Changes from the plan, on purpose: the game runs in a browser instead of Unity, because Unity could not be installed or licensed in the build environment and the owner asked for a website. The repository is public because free website hosting needs it, with the owner's agreement.

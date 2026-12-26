@@ -1,5 +1,5 @@
 // Doors in the big city that do something: work, homes, businesses, cars, buses, fishing, chess, bowling, and voice chat.
-import * as F from './life.js'; import * as X from './chess.js'; import { makeBuildings, HZ, VX } from './citydata.js'; import { Builder, sign, M } from './build.js'; import { el } from './ui.js';
+import * as F from './life.js'; import * as X from './chess.js'; import { makeBuildings, HZ, VX } from './citydata.js'; import { Builder, sign, M } from './build.js'; import { el } from './ui.js'; import { FISH } from './seasim.js';
 
 // [id, name on the sign, x, z near the wall, kind, colour]
 export const SITES = [
@@ -53,9 +53,8 @@ export function venues({ g, ui, sfx, L, pos, busy, need, dressUp, setYaw, net, g
   function bus(from) { ui.sheet('Bay Bus, A$2', Object.keys(STOPS).filter(n => n !== from).map(n => btn(n, () => { if (!spend(2, 'Bus fare')) return; fade('Bus to ' + n, () => { const [x, z] = STOPS[n]; Object.assign(pos, { x: x - .9, z: z + (z > 0 ? -.9 : z < 0 ? .4 : 0), y: .12, r: Math.PI }); setYaw(0); ui.toast(n); }); }, 'alt'))); }
 
   // ---------- fishing ----------
-  async function fish() { busy('idle', 30); pos.r = 0; setYaw(Math.PI); ui.toast('Line in the water. Wait for a bite.'); await new Promise(r => setTimeout(r, g.quick ? 10 : 2500 + Math.random() * 3500)); if (g.mode !== 'busy') return; sfx.ding(); const s = await ui.mini('reel', 'Something is on the line'), h = L.minuteOf(g.t), c = F.catchFish(s, h > 1140 || h < 330); clearTimeout(g.bt); g.mode = 'walk'; g.act = 'idle'; if (!c) { sfx.bad(); return ui.toast('It got away.'); } const a = p().fish = cleanFish(p().fish); a.best[c.id] = Math.max(a.best[c.id] || 0, c.cm); a.n++; a.box += c.price; need({ joy: 8 }); ui.big(F.FISH[c.id][0], `${c.cm} cm${c.price ? `, worth ${money(c.price)}` : '. At least it is a pair now'}`, 1); }
   const cleanFish = f => ({ n: Number.isFinite(f?.n) ? f.n : 0, box: Number.isFinite(f?.box) ? Math.max(0, f.box) : 0, best: f?.best && typeof f.best === 'object' ? f.best : {} });
-  function box() { const f = p().fish = cleanFish(p().fish); ui.sheet('Your catch', [f.box ? btn(`Sell it all for ${money(f.box)}`, () => { L.pay(p(), f.box, 'Fish', g.t); f.box = 0; sfx.coin(); g.saveMe(); box(); }) : P('The cool box is empty.'), el('h3', { text: 'Longest so far' }), ...Object.entries(F.FISH).map(([id, d]) => el('div', { className: 'line' }, el('span', { text: d[0] + (d[4] ? ', at night' : '') }), el('span', { text: f.best[id] ? f.best[id] + ' cm' : 'Not yet' })))]); }
+  function box() { const f = p().fish = cleanFish(p().fish); ui.sheet('Your catch', [f.box ? btn(`Sell it all for ${money(f.box)}`, () => { L.pay(p(), f.box, 'Fish', g.t); f.box = 0; sfx.coin(); g.saveMe(); box(); }) : P('The cool box is empty.'), el('h3', { text: 'Longest so far' }), ...Object.entries(FISH).map(([id, d]) => el('div', { className: 'line' }, el('span', { text: d[0] + (d[6] ? ', at night' : '') }), el('span', { text: f.best[id] ? f.best[id] + ' cm' : 'Not yet' })))]); }
 
   // ---------- chess ----------
   let game = null;
@@ -96,7 +95,7 @@ export function venues({ g, ui, sfx, L, pos, busy, need, dressUp, setYaw, net, g
 
   const open = (id, kind) => ({ job: () => shift(id), own: () => owned(id), dealer, chess, bowl: () => bowl(false) })[kind]();
   const label = (id, kind, name) => kind === 'own' ? (p().own?.[id] ? name : `${name}, for sale`) : kind === 'job' ? `Work at ${name}` : name;
-  return { open, label, bus, fish, box, chess, chessNet, owned, lantern, gather, gatherLabel, sites: SITES, ground };
+  return { open, label, bus, box, chess, chessNet, owned, lantern, gather, gatherLabel, sites: SITES, ground };
 }
 
 // ---------- voice ----------

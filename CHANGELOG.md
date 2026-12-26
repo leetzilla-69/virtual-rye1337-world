@@ -1,6 +1,17 @@
 # Changelog
 
 
+
+## 0.8.0, 26 December 2026: the sea
+
+- The sea is part of the world: 670 m of water south of the promenade with a real seabed. Walk in, swim, float, dive, come up, climb onto jetties. Pools and swimming are visible to friends.
+- Four islands to reach by boat or swimming: Coral Cay with huts and a beach bar, Palm Island with a waterfall, Hidden Cove, and Lantern Rock with a lighthouse to climb.
+- A marina with a Boat House and Blue Hour Diving. Eight boats: kayak, paddleboard, motorboat, jet ski, speedboat, fishing boat, sailing boat (it follows the wind) and yacht. Three are free, all can be hired or bought. Friends sit in the same boat and can hand over the wheel.
+- Snorkel and scuba sets, a diver card, nine dive sites and eighteen animals. Running out of air only means floating up.
+- Fishing with four baits, three rods, sixteen kinds of catch that depend on place, bait and time. Keep, cook, sell or let go.
+- Journal on the phone: what you did and with whom, finds, photos, people, places.
+- Suggest a plan to a friend, such as fishing or a film. They say yes or no, both get the way. Nobody is moved.
+
 ## 0.7.1, 26 December 2026
 
 - Fixed: indoors the camera could slide into walls when turned. It now stays inside the room and eases in and out at corners.

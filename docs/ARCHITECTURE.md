@@ -76,3 +76,7 @@ Traffic, police and passers-by run on each device and are not shared. Money is c
 ## Home life
 
 `src/homesim.js` and `src/gamesim.js` are rules without drawing: programmes, songs, washing, plants, pets, orders, guests, bills, styles and board games. Whatever is on television, playing on the speakers, or walking through the flat follows from a start time and the clock, so all players see the same without messages. Everything shared lives in `home.life` inside the home record; `cleanLife()` repairs whatever was saved. `src/homewing.js` builds the north wing, gym and garden and holds the furniture shapes; `src/homelife.js` holds the activities; `src/tv.js`, `src/games.js` and `src/pc.js` the television, games and computer. Moves in games with a friend are checked against the rules before they count. Two people changing the home in the same second is still last write wins.
+
+## The sea
+
+`src/seasim.js` is the sea without drawing: ground height under water and on islands, boats, moorings, fish and where every school is at a given second. `src/seaworld.js` draws it, `src/sea.js` is what you do there. A player sends the position of their boat and, separately, which seat of whose boat they are in, so everybody is drawn exactly in the seat. `src/memory.js` holds the journal and plans.

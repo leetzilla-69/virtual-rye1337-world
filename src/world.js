@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { M, G, Builder, wall, glazing, door, sign, trees, palms, canvasTex, noFlip } from './build.js';
 import { HOUSES, hash, rng } from './logic.js';
 import { hill } from './citydata.js';
+import { seabed } from './seasim.js';
 
 const ROAD_X = 36;
 /** Bare ground height, before floors are added. The beach falls away to the sea. */
-export const terrain = (x, z) => z < -1130 ? hill(x, z) : z < 46.2 ? 0 : Math.max(-.75, -(z - 46.2) * .055);
+export const terrain = (x, z) => z < -1130 ? hill(x, z) : z < 46.2 ? 0 : seabed(x, z);
 
 export function buildStreet(ctx) {
   const { scene, sp } = ctx, b = new Builder();
@@ -18,7 +19,7 @@ export function buildStreet(ctx) {
   for (const x of [32.02, 39.98]) { b.box('kerb', x, -.05, 21, .16, .19, 34); b.box('kerb', x, -.05, -54, .16, .19, 100); }
   // promenade and beach
   b.box('deck', 30, -.6, 43, 2900, .72, 6.2); sp.floor(-1420, 39.9, 1480, 46.1, .12); b.box('kerb', 30, -.7, 46.15, 2900, .86, .3);
-  const beach = new THREE.PlaneGeometry(2900, 34, 420, 24); beach.rotateX(-Math.PI / 2); { const p = beach.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 30, z = p.getZ(i) + 63; p.setY(i, -(z - 46.2) * .055 + (z > 47 && z < 60 ? Math.sin(x * .7 + z) * .03 + Math.sin(x * .23) * .05 : 0)); } beach.computeVertexNormals(); } b.geo('sand', beach, 30, 0, 63);
+  const beach = new THREE.PlaneGeometry(2900, 34, 420, 24); beach.rotateX(-Math.PI / 2); { const p = beach.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 30, z = p.getZ(i) + 63; p.setY(i, (z < 46.2 ? -(z - 46.2) * .055 : seabed(x, z)) + (z > 47 && z < 60 ? Math.sin(x * .7 + z) * .03 + Math.sin(x * .23) * .05 : 0)); } beach.computeVertexNormals(); } b.geo('sand', beach, 30, 0, 63);
   // paint
   for (let x = -82; x < 89; x += 6) if (x < 27 || x > 43) b.flat('linePaint', x, -.07, x + 3, .07, .006);
   for (const s of [-1, 1]) { b.flat('linePaint', -82, s * 3.7 - .05, 31, s * 3.7 + .05, .006); b.flat('linePaint', 41, s * 3.7 - .05, 92, s * 3.7 + .05, .006); }
@@ -87,7 +88,7 @@ export function buildStreet(ctx) {
   for (const [x, z, m, r] of [[-30, 50.5, 'coral', .2], [-14, 51.5, 'teal', -.3], [12, 50.5, 'yellow', .1], [24, 51.8, 'coral', .4], [52, 51, 'teal', 0]]) { const y = terrain(x, z); b.cyl('white', x, y, z, .03, .03, 2.4, 8); const g = new THREE.ConeGeometry(1.6, .55, 10, 1, true); M[m].side = THREE.DoubleSide; b.geo(m, g, x, y + 2.35, z); for (const s of [-.9, .9]) { b.box('teak', x + s, y + .22, z + .3, .62, .05, 1.5, r).geo('trim', G.box(.6, .05, .8), x + s + Math.sin(r) * -.95, y + .46, z - .72, r, .7); for (const q of [-.5, .5]) b.box('teak', x + s, y, z + .3 + q, .55, .24, .05, r); } }
   // jetty and boats
   b.box('deck', 58, .0, 58, 2.6, .12, 25); for (let z = 48; z < 71; z += 4) for (const s of [-1.1, 1.1]) b.cyl('teak', 58 + s, -2.5, z, .1, .1, 2.9, 8); sp.floor(56.7, 45.5, 59.3, 70.5, .12); for (const s of [-1.35, 1.35]) sp.solid(58 + s, -1, 58.5, .1, 1.7, 23, { low: 1 }); sp.solid(58, -1, 70.6, 2.8, 2, .2, { low: 1 });
-  ctx.boats = [[63, 62, .3, 'white'], [51.5, 66, -.5, 'coral'], [-20, 84, 1.2, 'white'], [30, 118, 1.7, 'teal']].map(([x, z, r, m]) => { const q = new Builder(), hull = new THREE.SphereGeometry(1, 16, 10, 0, 6.29, Math.PI / 2, Math.PI / 2); hull.scale(.85, .7, 2.5); q.geo(m, hull, 0, .35, 0).box('teak', 0, .28, 0, 1.35, .06, 3.4).box('walnut', 0, .36, .6, 1.3, .06, .3).cyl('trim', 0, .3, -.3, .04, .03, 4.4, 8); const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute([0, .9, -.35, 0, 4.4, -.35, 0, 1, -2.2], 3)); s.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 0], 2)); s.computeVertexNormals(); const w = new THREE.MeshStandardMaterial({ color: 0xfaf4e6, side: THREE.DoubleSide, roughness: .9 }); w.userData.size = 0; q.geo(w, s); const g = q.group(); g.children.forEach(c => c.matrixAutoUpdate = true); g.position.set(x, -.3, z); g.rotation.y = r; scene.add(g); return g; });
+  ctx.boats = [[68, 60, .3, 'white'], [51.5, 66, -.5, 'coral'], [-20, 84, 1.2, 'white'], [30, 118, 1.7, 'teal']].map(([x, z, r, m]) => { const q = new Builder(), hull = new THREE.SphereGeometry(1, 16, 10, 0, 6.29, Math.PI / 2, Math.PI / 2); hull.scale(.85, .7, 2.5); q.geo(m, hull, 0, .35, 0).box('teak', 0, .28, 0, 1.35, .06, 3.4).box('walnut', 0, .36, .6, 1.3, .06, .3).cyl('trim', 0, .3, -.3, .04, .03, 4.4, 8); const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute([0, .9, -.35, 0, 4.4, -.35, 0, 1, -2.2], 3)); s.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 0], 2)); s.computeVertexNormals(); const w = new THREE.MeshStandardMaterial({ color: 0xfaf4e6, side: THREE.DoubleSide, roughness: .9 }); w.userData.size = 0; q.geo(w, s); const g = q.group(); g.children.forEach(c => c.matrixAutoUpdate = true); g.position.set(x, -.3, z); g.rotation.y = r; scene.add(g); return g; });
 
   // ---- parked cars ----
   for (const [x, z, c, i] of [[-62, -3, 0xb9c4c9, 0], [-38, -3, 0x9c2f28, 1], [-14.5, 3, 0x27405c, 2], [20, -3, 0xe8e2d4, 0], [56, 3, 0x456b52, 1], [66, -3, 0x2a2c30, 2]]) { const k = car(c, i); k.position.set(x, 0, z); k.rotation.y = z < 0 ? Math.PI / 2 : -Math.PI / 2; k.updateMatrixWorld(true); scene.add(k); sp.solid(x, 0, z, 4.2, 1.4, 1.75, { low: 1 }); }
