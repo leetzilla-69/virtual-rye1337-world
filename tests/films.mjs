@@ -1,0 +1,6 @@
+// Manual, needs the internet: every film of the catalogue opens and its subtitles can be read. node tests/films.mjs
+import { chromium } from 'playwright'; import * as M from '../src/moviesim.js';
+const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required'],proxy:{server:process.env.HTTPS_PROXY}}),p=await b.newPage();await p.goto('https://leetzilla-69.github.io/virtual-rye1337-world/version.txt');
+for(const f of M.CATALOGUE){const u=f.src.u,s=f.src.s&&M.subsAt(f.src.s);const r=await p.evaluate(async([u,s])=>{const v=document.createElement('video');v.muted=true;v.src=u;document.body.append(v);const len=await Promise.race([new Promise(r=>{v.onloadeddata=()=>r(Math.round(v.duration/60)+' min');v.onerror=()=>r('ERR '+v.error.code+' '+v.error.message)}),new Promise(r=>setTimeout(()=>r('slow'),15000))]);v.remove();let t=null;if(s)try{const q=await fetch(s);t=q.ok?await q.text():'HTTP '+q.status}catch(e){t='F '+e.message}return[len,t]},[u,s]);console.log(f.n,'|',r[0],'|',r[1]===null?'no subs':M.cues(r[1])?.length||r[1].slice(0,50))}
+console.log('mp4 support',await p.evaluate(()=>document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"')||'none here'));
+await b.close();

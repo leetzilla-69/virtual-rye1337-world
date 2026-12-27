@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.1, 27 December 2026: films that start
+
+- Checked with the real services on the live website. Four films in the list took 30 to 60 seconds to start and The General had been removed by the archive. They now use other copies that open within a few seconds.
+- Internet Archive subtitles load. The old address refuses other pages.
+- A Vimeo video that never answers now says so, instead of loading for ever.
+- A door can always be opened, even with somebody standing in front of it.
+
 ## 0.14.0, 27 December 2026: movie night
 
 - Watch real films together on the screen at home: YouTube and Vimeo videos that allow it, direct links (mp4, webm, m3u8), the same file from both devices, and ten free films from the Internet Archive.

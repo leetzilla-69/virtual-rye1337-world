@@ -3,11 +3,11 @@
 
 /** Films that may be shown freely, on the Internet Archive with the licence stated there. [name, year, minutes, about, item, file, subtitles] */
 export const CATALOGUE = [
-  ['His Girl Friday', 1940, 92, 'Romantic comedy. A newspaper editor tries to stop his ex-wife marrying somebody else.', 'his_girl_friday', 'his_girl_friday_512kb.mp4', 'his_girl_friday.asr.srt'],
-  ['The General', 1926, 75, 'Silent comedy. Buster Keaton, a train, and the girl he wants to impress.', 'Buster_Keaton_The_General', 'TheGeneral_512kb.mp4'],
-  ['Steamboat Bill, Jr.', 1928, 71, 'Silent comedy. The one where the house falls around him.', 'SteamboatBillJr', 'Steamboat_Bill.Jr_512kb.mp4'],
-  ['House on Haunted Hill', 1959, 75, 'Horror. Vincent Price offers a fortune for one night in his house.', 'house_on_haunted_hill_ipod', 'house_on_haunted_hill_512kb.mp4', 'house_on_haunted_hill.asr.srt'],
-  ['Night of the Living Dead', 1968, 95, 'Horror. A farmhouse, a long night, and the dead outside.', 'Night.Of.The.Living.Dead_1080p', 'NightOfTheLivingDead_720p_512kb.mp4', 'NightOfTheLivingDead_DVD5.asr.srt'],
+  ['His Girl Friday', 1940, 92, 'Romantic comedy. A newspaper editor tries to stop his ex-wife marrying somebody else.', 'his_girl_friday', 'his_girl_friday.mp4', 'his_girl_friday.asr.srt'],
+  ['The General', 1926, 107, 'Silent comedy. Buster Keaton, a train, and the girl he wants to impress.', 'General.1926', 'Genera%C5%82.(1926).mp4'],
+  ['Steamboat Bill, Jr.', 1928, 71, 'Silent comedy. The one where the house falls around him.', 'steamboat-bill-jr.-1928_202505', 'Steamboat%20Bill%2C%20Jr.%20%281928%29.mp4'],
+  ['House on Haunted Hill', 1959, 75, 'Horror. Vincent Price offers a fortune for one night in his house.', 'The_House_On_Haunted_Hill', 'The_House_On_Haunted_Hill.mp4', 'The_House_On_Haunted_Hill.asr.srt'],
+  ['Night of the Living Dead', 1968, 95, 'Horror. A farmhouse, a long night, and the dead outside.', 'Night.Of.The.Living.Dead_1080p', 'NightOfTheLivingDead_720p.mp4', 'NightOfTheLivingDead_DVD5.asr.srt'],
   ['Nosferatu', 1922, 94, 'Silent horror. The first great vampire.', 'Nosferatu1922', 'Nosferatu-smaller2.mp4'],
   ['Sintel', 2010, 15, 'Animated fantasy. A girl looks for the dragon she raised.', 'Sintel', 'sintel-2048-stereo.mp4'],
   ['Tears of Steel', 2012, 12, 'Science fiction. Robots, Amsterdam, and an old love.', 'Tears-of-Steel', 'tears_of_steel_720p.mp4'],
@@ -31,8 +31,12 @@ export function parse(text, here = '') {
   if (/\.m3u8$/i.test(u.pathname)) return { src: { t: 'hls', u: u.href, n: nameOf(u) } }; if (/\.(mp4|m4v|webm|ogv|mov)$/i.test(u.pathname)) return { src: { t: 'video', u: u.href, n: nameOf(u) } };
   return { src: { t: 'link', u: u.href, n: (SERVICES.find(([, s]) => new URL(s).hostname.replace(/^www\./, '') === h)?.[0] || h).slice(0, 80) } };
 }
-/** Picks the file to play from the answer of archive.org/metadata: a small mp4 first, and subtitles when there are any. */
-export function fromArchive(item, d) { const F = Array.isArray(d?.files) ? d.files : [], v = F.filter(f => /\.(mp4|webm)$/i.test(f.name || '')).sort((a, b) => (/512kb|\.ia\.mp4$/.test(b.name) - /512kb|\.ia\.mp4$/.test(a.name)) || (+a.size || 9e12) - (+b.size || 9e12))[0], s = F.find(f => /\.(srt|vtt)$/i.test(f.name || '')), at = n => `https://archive.org/download/${item}/${n.split('/').map(encodeURIComponent).join('/')}`; return v ? { t: 'video', u: at(v.name), n: String(d.metadata?.title || item).slice(0, 100), ...(s ? { s: at(s.name) } : {}) } : null; }
+/** The Internet Archive only lets other pages read its text files through this address. */
+export const subsAt = u => u.replace(/^https:\/\/archive\.org\/download\//, 'https://archive.org/cors/');
+/** The old 512kb copies take half a minute to start, and very large files stutter on a phone. */
+const rank = f => /512kb/i.test(f.name) ? 1 : +f.size > 1.5e9 ? 2 : 0;
+/** Picks the file to play from the answer of archive.org/metadata: the smallest ordinary copy first, and subtitles when there are any. */
+export function fromArchive(item, d) { const F = Array.isArray(d?.files) ? d.files : [], v = F.filter(f => /\.(mp4|webm)$/i.test(f.name || '')).sort((a, b) => rank(a) - rank(b) || (+a.size || 9e12) - (+b.size || 9e12))[0], s = F.find(f => /\.(srt|vtt)$/i.test(f.name || '')), at = n => `https://archive.org/download/${item}/${n.split('/').map(encodeURIComponent).join('/')}`; return v ? { t: 'video', u: at(v.name), n: String(d.metadata?.title || item).slice(0, 100), ...(s ? { s: at(s.name) } : {}) } : null; }
 /** A source from outside is only used when it still parses to the same thing. */
 export function okSource(s, here = '') { if (!s || typeof s !== 'object' || typeof s.u !== 'string' || typeof s.n !== 'string') return false; if (s.t === 'file') return /^\d{1,14}$/.test(s.u); if (s.t === 'youtube') return /^[\w-]{11}$/.test(s.u); if (s.t === 'vimeo') return /^\d{5,12}(\/[0-9a-f]{6,20})?$/.test(s.u); if (!['video', 'hls', 'link'].includes(s.t)) return false; const p = parse(s.u, here); return (p.src?.t === s.t) && (s.s === undefined || typeof s.s === 'string' && (() => { try { const q = new URL(s.s); return q.protocol === 'https:' || q.origin === here; } catch { return false; } })()); }
 
