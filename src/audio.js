@@ -8,7 +8,8 @@ export function start() {
   const loop = (type, f, q) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; g.gain.value = 0; const l = N(type, f, q); s.connect(l).connect(g).connect(master); s.start(0, Math.random() * 2); return { g, l }; };
   amb = { wind: loop('lowpass', 320, .6), sea: loop('lowpass', 620, .4), rain: loop('highpass', 1500, .3), city: loop('lowpass', 130, .8), room: loop('lowpass', 90, 1), sizzle: loop('highpass', 3600, .5), water: loop('bandpass', 2300, .6) };
 }
-export const mute = m => { on = !m; if (ac) master.gain.setTargetAtTime(on ? .7 : 0, ac.currentTime, .05); };
+let ducked = 1; /** Quieter town while a film runs. */ export const duck = k => { if (k === ducked || !ac) return; ducked = k; master.gain.setTargetAtTime(on ? .7 * k : 0, ac.currentTime, .4); };
+export const mute = m => { on = !m; if (ac) master.gain.setTargetAtTime(on ? .7 * ducked : 0, ac.currentTime, .05); };
 function tone(f, len, vol = .1, type = 'sine', at = 0, slide = 0) { if (!ac || !on) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(master); o.start(t); o.stop(t + len + .02); }
 function puff(f, len, vol, type = 'bandpass', at = 0) { if (!ac || !on) return; const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + at; s.buffer = noiseBuf; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(N(type, f, 1)).connect(g).connect(master); s.start(t, Math.random() * 2.5, len); }
 export const sfx = {
