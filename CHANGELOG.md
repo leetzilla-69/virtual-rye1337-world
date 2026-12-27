@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.1, 27 December 2026: a clearer TV browser
+
+- After a tap on a search result the bar says what a grey page with a sad face means, and Results goes back to the list.
+- The name of a well-known site alone, like google or facebook, goes to the site instead of a search for it.
+
 ## 0.17.0, 27 December 2026: the Neon Tide
 
 - A nightclub next to Bay Lanes. The Tide Lines play live: singer, guitar, keyboard and drums, moving with the beat of a set that is the same for everybody.
