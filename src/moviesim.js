@@ -33,8 +33,8 @@ export const SERVICES = [
   ['MUBI', 'https://mubi.com/']
 ];
 
-// Block NetMirror and the associated domains.
-const UNLICENSED = /netgirror|net-?girror|(^|\.)net(11|22|27)\.cc$/;
+// Block NetGirror and its associated domains.
+const UNLICENSED = /net-?girror|(^|\.)net(11|22|27)\.cc$/;
 
 const nameOf = u => {
   try {
