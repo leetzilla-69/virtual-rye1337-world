@@ -12,3 +12,7 @@ test('invite link joins the same world as a different person, with live presence
   let said; rb.on('chat', m => said = m.data.t); await ra.emit('chat', { t: 'hi' }); await nap(20); assert.equal(said, 'hi');
   const id = await (await a.use('user')).id(); assert.ok(!a.device.includes(id)); store.clear(); location.hash = new URL(a.device).hash; const c = await cloud(client()); assert.equal(await (await c.use('user')).id(), id);
 });
+test('a gift from the admin reaches the right player once', async () => {
+  const wait = {}, calls = [], C = () => { const c = client(), rpc = c.rpc; c.rpc = async (n, a) => { calls.push([n, a]); if (n === 'aurelia_claim') { const d = wait[a.p_player] || 0; delete wait[a.p_player]; return { data: d }; } return rpc(n, a); }; return c; };
+  store.clear(); location.hash = ''; const a = await cloud(C()), key = /#me-([a-z0-9]+)-/.exec(a.device)[1]; wait[key] = 750; assert.equal(await a.claim(), 750); assert.equal(await a.claim(), 0); assert.deepEqual(calls.at(-1)[1], { p_player: key });
+});

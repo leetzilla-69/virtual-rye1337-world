@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0, 27 December 2026
+
+- Admins can give money to any player: Phone, Admin, Players, Give money. A player who is in the game gets it within about 20 seconds, anybody else the next time they play. Each gift is paid once.
+
 ## 0.18.5, 27 December 2026
 
 - On phones everything on the screen is smaller: clock, map, buttons, stick, messages and sheets. Every button keeps at least 44 px of height for the finger.

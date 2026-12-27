@@ -25,6 +25,8 @@ export async function cloud(client) {
     forgot: email => act(() => client.auth.resetPasswordForEmail(email, { redirectTo: back })), setPassword: password => act(() => client.auth.updateUser({ password })),
     signOut: async () => { await act(() => client.auth.signOut({ scope: 'local' })); try { for (const k of Object.keys(localStorage)) if (k.startsWith('rye1337.')) localStorage.removeItem(k); } catch { /* nothing stored */ } location.reload(); },
     players: async () => { const { data, error } = await client.rpc('aurelia_players'); return error ? null : data; }, block: async (id, on) => { const { data, error } = await client.rpc('aurelia_block', { p_id: id, p_on: on }); if (!error && data) send({ k: 'rec', r: 'home' }); return !error && data === true; },
+    /** Money for one player. A game in this town is told at once, the others look every 20 seconds. */
+    gift: async (id, n) => { const { data, error } = await client.rpc('aurelia_gift', { p_id: id, p_amount: n }); if (!error && data) send({ k: 'rec', r: 'gift' }); return !error && data === true; },
     admin: async (what, text = null, on = null) => { const { data, error } = await client.rpc('aurelia_admin', { p_do: what, p_text: text, p_on: on }); return error ? null : data; } };
   const id = await hex(player + ':id'), peer = id.slice(0, 10) + fresh().slice(0, 8), kind = p => p.startsWith('data/') ? 'me' : p.split('/')[1], subs = {}; let cache = null, at = 0, full = false, gone = false; let stop = () => {}; const self = {}, out = () => { if (gone) return; gone = true; stop(); self.api?.onRemoved?.(); };
   const load = async max => { if (cache && Date.now() - at < max) return cache; at = Date.now(); return cache = client.rpc('aurelia_load', { p_world: world, p_player: player }).then(({ data, error }) => { if (error) { cache = null; throw error; } if (data.removed) { out(); throw Error('removed'); } full = !!data.full; return data; }); };
@@ -44,7 +46,7 @@ export async function cloud(client) {
   ch.on('broadcast', { event: 'm' }, ({ payload: m }) => {
     if (!m || typeof m.peer !== 'string' || m.peer === peer || m.peer.length > 40) return; const from = m.peer;
     if (m.k === 'pres' && m.v && typeof m.v === 'object') { if (all.size > 12 && !all.has(from)) return; const isNew = !all.has(from); seen.set(from, Date.now()); all.set(from, { peer: from, by: String(m.by).slice(0, 40), isMe: m.by === id, sameTab: false, kind: 'viewer', guest: false, presence: m.v }); tell(); if (isNew) beat(); }
-    else if (m.k === 'bye') drop(from); else if (m.k === 'rec') pull(m.r); else if (m.k === 'ev' && typeof m.t === 'string') { seen.has(from) && seen.set(from, Date.now()); topics[m.t]?.forEach(f => f({ peer: from, sameTab: false, topic: m.t, data: m.d })); }
+    else if (m.k === 'bye') drop(from); else if (m.k === 'rec') { if (m.r === 'gift') self.api?.onGift?.(); else pull(m.r); } else if (m.k === 'ev' && typeof m.t === 'string') { seen.has(from) && seen.set(from, Date.now()); topics[m.t]?.forEach(f => f({ peer: from, sameTab: false, topic: m.t, data: m.d })); }
   });
   const stop0 = () => { send({ k: 'bye' }); up = false; setTimeout(() => ch.unsubscribe(), 300); }; if (gone) up = false; stop = stop0;
   if (!gone) ch.subscribe(s => { up = s === 'SUBSCRIBED'; if (up) { beat(); if (wasUp) pull(); wasUp = true; } });
@@ -55,7 +57,7 @@ export async function cloud(client) {
   /** Movie night: every question goes through one function in the database, which keeps the time. */
   const movie = async (what, d = {}) => { const { data, error } = await client.rpc('aurelia_movie', { p_world: world, p_player: player, p_do: what, p_data: d }); if (error) { if (error.message === 'removed') out(); throw error; } return data; };
   const base = location.origin + location.pathname, s = { db, user: { id: async () => id }, room };
-  return self.api = { use: async n => s[n] || null, isRemoved: () => gone, onRemoved: null, invite: base + '#join-' + world, device: base + `#me-${player}-${world}`, joined, ask, account, movie,
+  return self.api = { use: async n => s[n] || null, isRemoved: () => gone, onRemoved: null, onGift: null, claim: async () => { const { data, error } = await client.rpc('aurelia_claim', { p_player: player }); return error || !Number.isSafeInteger(data) || data < 0 ? 0 : data; }, invite: base + '#join-' + world, device: base + `#me-${player}-${world}`, joined, ask, account, movie,
     code: async () => { try { const a = { p_world: world, p_player: player }; let { data } = await client.rpc('aurelia_code', a); if (!data) { await client.rpc('aurelia_save', { ...a, p_kind: 'clock', p_data: (await load(0)).clock || { offset: 0 } }); ({ data } = await client.rpc('aurelia_code', a)); } return data || null; } catch { return null; } },
     /** Resolves to a problem in words, or reloads the page inside the friend's town. */
     sites: async (what = 'get', site = null) => { const { data, error } = await client.rpc('aurelia_sites', { p_do: what, p_site: site }); return error || !Array.isArray(data) ? null : data; },
