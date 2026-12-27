@@ -4,6 +4,7 @@
 
 - Sit on the sofa and pick Browser, or use the remote. Type an address or words to search. The website stands on the TV; Take control makes it large to click, type and log in.
 - Sites that forbid being shown inside other pages (Netflix, Google, Facebook, TikTok and more) say so and open in your own browser.
+- Typing google.com runs a search inside the TV with Bing, because Google refuses to be shown inside other pages.
 - The game cannot see what you type on a website and keeps no logins. Each player has their own page; it is not shared or synchronised.
 - New: `src/webtv.js`, `tests/webtv.mjs`.
 
