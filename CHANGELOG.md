@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2, 27 December 2026: device test
+
+- `?bench` in the address measures the frame rate of the device at every graphics level.
+
 ## 0.10.1, 27 December 2026: LEVEL 1 runs lighter
 
 - Lighter windows and shopfronts, shorter detail distance on High.

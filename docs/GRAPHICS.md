@@ -29,3 +29,22 @@
 
 - `node tests/shot.mjs --level 0,1 --place all --hour 10 --frame 40 --seed 1337 --out shots`
 - `node tests/level.mjs --bench` checks that play is unchanged and prints instances, draw calls, triangles, memory and frame time.
+
+## The ten stages
+
+One stage at a time, in this order. The next one starts only when the one before is stable and measured. Each level contains the levels below it.
+
+| LEVEL | Stage | State |
+|---|---|---|
+| 0 | Foundation and baseline | done |
+| 1 | Procedural instancing | built, waiting for a result from a real phone |
+| 2 | PBR textures | not started |
+| 3 | Lighting | not started |
+| 4 | Ambient occlusion | not started |
+| 5 | Planar reflections | not started |
+| 6 | Emissive bloom | not started |
+| 7 | Volumetric lighting | not started |
+| 8 | Weather and motion | not started |
+| 9 | Colour grading | not started |
+
+Open the game with `?bench` on a device to measure it: five places, High and Mid, every level that exists. It takes about a minute and a half, before joining the game. Nothing is saved or sent. LEVEL 1's self-adjusting is off during the test, so the numbers are the full cost.
