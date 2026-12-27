@@ -90,8 +90,9 @@ body.driving #keys,body.driving #run{display:none}#radar{position:absolute;left:
 <div id="notice" class="pill" role="status" hidden></div>
 <div id="fade"></div>
 <script>
-// Newer release out? Load it. Browsers may keep this page for ten minutes, so the address changes too. Never in the middle of a game: then the phone offers it.
-window.checkBuild = async now => { const b = document.documentElement.dataset.build; if (b === 'dev') return false; try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (!/^[0-9a-f]{10}$/.test(v) || v === b) return false; const u = new URL(location.href); if (now && u.searchParams.get('b') !== v) { u.searchParams.set('b', v); location.replace(u); } return true; } catch { return false; } }; checkBuild(true);
+// Newer release out? Load it. Browsers keep this page for ten minutes, and the server may hand out the old page a moment after the version changed.
+// So the new page is fetched past the cache first, and only opened when it really is the new one; otherwise try again soon. Never in the middle of a game: then a button offers it.
+window.checkBuild = async now => { const b = document.documentElement.dataset.build; if (b === 'dev') return false; try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (!/^[0-9a-f]{10}$/.test(v) || v === b) return false; if (!now) return true; const u = new URL(location.href); u.searchParams.set('b', v); const h = await (await fetch(u.href.split('#')[0], { cache: 'reload' })).text(); if (h.includes(`data-build="${v}"`)) { if (u.href === location.href) location.reload(); else location.replace(u); } else if ((checkBuild.n = (checkBuild.n || 0) + 1) < 20) setTimeout(() => { if (!window.game?.playing) checkBuild(true); }, checkBuild.wait || 15000); return true; } catch { return false; } }; checkBuild(true);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="./src/main.js"></script>

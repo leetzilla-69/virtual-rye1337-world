@@ -73,6 +73,13 @@ function sit(s) {
 }
 function stand() { if (!g.seat) return; g.tables?.left(); Object.assign(pos, g.seat.back); g.seat = null; g.mode = 'walk'; g.act = 'idle'; }
 
+// ---------- a newer release while the game is open ----------
+/** Looks every five minutes and whenever the tab comes back to the front. The button stays until it is pressed. */
+function watchBuild() {
+  let last = 0; const look = async () => { if (g.newBuild || document.hidden || Date.now() - last < 20000) return; last = Date.now(); if (!await window.checkBuild?.()) return; g.newBuild = el('button', { id: 'newBuild', text: 'Update', 'aria-label': 'A new version is ready. Update now', css: 'position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(154px + var(--sat));min-height:46px;padding:0 16px;border-radius:23px;background:var(--sun);color:#1b2529;font-weight:700;pointer-events:auto', on: () => { g.saveMe(); g.newBuild.textContent = 'Updating…'; setTimeout(() => window.checkBuild(true), g.quick ? 50 : 1200); } }); $('#hud').append(g.newBuild); ui.toast('A new version is ready. Press Update when you like.', 9000); };
+  document.addEventListener('visibilitychange', look); addEventListener('pageshow', look); look(); return setInterval(look, 300000);
+}
+
 // ---------- saving ----------
 g.saveMe = () => { const p = g.p; p.savedAt = Date.now(); const s = g.seat?.back || pos; p.pos = g.ship?.on ? g.ship.shore() : [s.x, s.y, s.z, s.r].map(v => +v.toFixed(2)); net.save('me', p); };
 const saveHome = () => { g.home.savedAt = Date.now(); net.save('home', g.home); };
@@ -310,7 +317,7 @@ function loop() { let last = performance.now(); const f = now => { requestAnimat
 addEventListener('pagehide', () => { if (g.playing) g.saveMe(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && g.playing) g.saveMe(); });
 
 function enter(first) {
-  g.p.own = Life.cleanOwn(g.p.own, Date.now()); g.p.car = Life.cleanCar(g.p.car); g.p.lan = Life.cleanLan(g.p.lan); { const old = g.p.work?.it?.n || 0, fresh = !g.p.it; g.p.it = cleanIT(g.p.it); if (fresh) g.p.it.pts = old; const nu = g.p.work?.nurse?.n || 0, f2 = !g.p.hos; g.p.hos = cleanHos(g.p.hos); if (f2) g.p.hos.pts = nu * 2; if (Date.now() - (g.p.savedAt || 0) > 1800000) g.p.hos.on = false; if (Date.now() - (g.p.savedAt || 0) > 1800000) g.p.it.on = false; } g.watchBuild ||= setInterval(async () => { if (!g.newBuild && await window.checkBuild?.()) { g.newBuild = true; ui.toast('A new version is ready. Refresh the page when you like.', 15000); } }, 300000); streets.setMine(g.p.car.kind, g.p.car.color);
+  g.p.own = Life.cleanOwn(g.p.own, Date.now()); g.p.car = Life.cleanCar(g.p.car); g.p.lan = Life.cleanLan(g.p.lan); { const old = g.p.work?.it?.n || 0, fresh = !g.p.it; g.p.it = cleanIT(g.p.it); if (fresh) g.p.it.pts = old; const nu = g.p.work?.nurse?.n || 0, f2 = !g.p.hos; g.p.hos = cleanHos(g.p.hos); if (f2) g.p.hos.pts = nu * 2; if (Date.now() - (g.p.savedAt || 0) > 1800000) g.p.hos.on = false; if (Date.now() - (g.p.savedAt || 0) > 1800000) g.p.it.on = false; } g.watchBuild ||= watchBuild(); streets.setMine(g.p.car.kind, g.p.car.color);
   $('#title').style.opacity = 0; setTimeout(() => $('#title').hidden = true, 600); $('#hud').hidden = false; g.playing = true; g.mode = 'walk'; const q = g.p.pos; if (first || !q) Object.assign(pos, { x: -4.4, y: F, z: -13.4, r: .35 }); else Object.assign(pos, { x: L.clamp(+q[0] || 0, WORLD.x0, WORLD.x1), y: L.clamp(+q[1] || 0, -1, 120), z: L.clamp(+q[2] || 0, WORLD.z0, SEA_Z), r: +q[3] || 0 }); if (first || !g.rooms.resume()) L.pushOut(pos, sp.near(pos.x, pos.z)); yaw = pos.r + Math.PI - (first ? .6 : 0); camD = 2.5; canvas.focus({ preventScroll: true }); if (first) { ui.toast('Welcome home to flat 1A.', 6000); setTimeout(() => ui.toast('The fridge is nearly empty. The market is downstairs and across the street.', 9000), 2500); g.setWay('Harvest Lane Market'); } g.life.enter(); g.sea.load(); g.ship.load(); g.sea.dress(); g.mem.load(); g.saveMe();
 }
 async function boot() {

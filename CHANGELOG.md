@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1, 27 December 2026: updates arrive
+
+- A browser that opened the game in the minute of a release could stay on the old version, because it kept the old page under the new address. The page is now checked before it is opened.
+- A tab left open shows an Update button that stays, and looks for a new version when it comes back to the front. Before there was one message of fifteen seconds.
+
 ## 0.16.0, 27 December 2026: a browser on the TV
 
 - Sit on the sofa and pick Browser, or use the remote. Type an address or words to search. The website stands on the TV; Take control makes it large to click, type and log in.
