@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1, 27 December 2026
+
+- Fixed: at home the camera could back into the desk, and the black monitor covered most of the screen. The camera now rises over furniture, and what stands right against the lens is not drawn.
+
 ## 0.13.0, 27 December 2026: play together
 
 - New street by Bay Lanes: Star Cinema, Corner Pocket (pool and darts), Pixel Pier Arcade, Echo Karaoke.
