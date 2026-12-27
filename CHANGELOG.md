@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0, 27 December 2026: a table for two
+
+- Restaurants, cafes and hotel breakfast rooms in the city serve at the table. Sit down, read the menu of the house, order up to four things. A waiter walks over, goes to the kitchen and brings each course.
+- For two: invite, "Sit with", one waiter for both orders, taste the other plate, raise a glass, light the candle, and one bill that you can split or pay for both, with a tip.
+- Who stands up without the bill leaves the money on the table.
+- Every table in more than 200 rooms was checked: the waiter can walk there without going through furniture.
+- New: `src/tables.js`, `src/tablesim.js`, `tests/dinner.mjs`.
+
 ## 0.14.1, 27 December 2026: films that start
 
 - Checked with the real services on the live website. Four films in the list took 30 to 60 seconds to start and The General had been removed by the archive. They now use other copies that open within a few seconds.

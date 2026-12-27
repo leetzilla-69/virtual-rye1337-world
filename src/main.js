@@ -41,6 +41,7 @@ import { tickWindows } from './windows.js';
 import { USES, now, boardNear } from './purpose.js';
 import { Interiors } from './inside.js';
 import { Play } from './play.js';
+import { Tables } from './tables.js';
 import { Movie } from './movie.js';
 import * as audio from './audio.js';
 const { sfx } = audio;
@@ -67,9 +68,9 @@ ctx.seat = (id, spots, h, label, o = {}) => {
 const taken = q => [...net.others.values()].some(o => Math.hypot(o.x - q[0], o.z - q[2]) < .4 || Math.hypot(o.tx - q[0], o.tz - q[2]) < .4) || g.life?.taken(q) || npcs.some(n => n.body.root.visible && Math.hypot(n.x - q[0], n.z - q[2]) < .4);
 function sit(s) {
   const q = s.spots.filter(q => !taken(q)).sort((a, b) => Math.hypot(a[0] - pos.x, a[2] - pos.z) - Math.hypot(b[0] - pos.x, b[2] - pos.z))[0]; if (!q) return ui.toast('Every seat here is taken.');
-  g.seat = { s, back: { ...pos } }; Object.assign(pos, { x: q[0], y: q[1], z: q[2], r: q[3] }); g.mode = 'seat'; g.act = 'sit'; sfx.open(); if (s.home) yaw = pos.r + Math.PI * .8;
+  g.seat = { s, back: { ...pos } }; Object.assign(pos, { x: q[0], y: q[1], z: q[2], r: q[3] }); g.mode = 'seat'; g.act = 'sit'; sfx.open(); if (s.home) yaw = pos.r + Math.PI * .8; g.tables?.seated(s);
 }
-function stand() { if (!g.seat) return; Object.assign(pos, g.seat.back); g.seat = null; g.mode = 'walk'; g.act = 'idle'; }
+function stand() { if (!g.seat) return; g.tables?.left(); Object.assign(pos, g.seat.back); g.seat = null; g.mode = 'walk'; g.act = 'idle'; }
 
 // ---------- saving ----------
 g.saveMe = () => { const p = g.p; p.savedAt = Date.now(); const s = g.seat?.back || pos; p.pos = g.ship?.on ? g.ship.shore() : [s.x, s.y, s.z, s.r].map(v => +v.toFixed(2)); net.save('me', p); };
@@ -158,7 +159,7 @@ function talk(n) {
 net.on('joined', o => { ui.toast(`${o.name} is in Aurelia Bay.`); sfx.msg(); });
 net.on('left', o => { const b = remote.get(o.peer); if (b) { scene.remove(b.root); b.mesh.geometry.dispose(); remote.delete(o.peer); } tags.get(o)?.remove(); tags.delete(o); if (g.playing) ui.toast(`${o.name} left.`); });
 net.on('chat', (o, t) => { sfx.msg(); ui.message(o?.name || 'Someone', t, false); if (o) { bubble(o, t); if (Math.hypot(o.x - pos.x, o.z - pos.z) > 14) ui.toast(`${o.name}: ${t}`); L.boost(g.p.needs, { social: 6 }); } });
-net.on('act', (o, k, toMe, d) => { if (g.movie?.net_(o, k, toMe, d) || g.play?.net_(o, k, toMe, d) || g.life?.net(o, k, toMe, d) || g.sea?.net(o, k, toMe, d) || g.mem?.net(o, k, toMe, d) || g.ship?.net(o, k, toMe, d)) return; if (k === 'tkt' || k === 'slide') return g.office.net(o, d); if (k === 'care') return g.hospital.net(o, d); if (k.startsWith('chess')) { if (toMe) g.venues.chessNet(o, d); return; } if (k[0] === 'v') { if (toMe || !d.to) g.voice.got(o, d); return; } if (toMe && o && k === 'hug' && g.mode === 'walk') { face(o.x, o.z); g.emote('hug'); L.boost(g.p.needs, { social: 18, joy: 8 }); ui.toast(`${o.name} hugs you.`); } });
+net.on('act', (o, k, toMe, d) => { if (g.movie?.net_(o, k, toMe, d) || g.tables?.net_(o, k, toMe, d) || g.play?.net_(o, k, toMe, d) || g.life?.net(o, k, toMe, d) || g.sea?.net(o, k, toMe, d) || g.mem?.net(o, k, toMe, d) || g.ship?.net(o, k, toMe, d)) return; if (k === 'tkt' || k === 'slide') return g.office.net(o, d); if (k === 'care') return g.hospital.net(o, d); if (k.startsWith('chess')) { if (toMe) g.venues.chessNet(o, d); return; } if (k[0] === 'v') { if (toMe || !d.to) g.voice.got(o, d); return; } if (toMe && o && k === 'hug' && g.mode === 'walk') { face(o.x, o.z); g.emote('hug'); L.boost(g.p.needs, { social: 18, joy: 8 }); ui.toast(`${o.name} hugs you.`); } });
 net.on('denied', () => ui.toast('Your last change could not be saved online. The game keeps a copy on this device.', 9000));
 
 // ---------- world ----------
@@ -177,7 +178,7 @@ async function build() {
   fitPlaces(ctx); gfx = graphics({ g, ctx, scene, sp, places: boards(), start: Q.get('level') });
   g.populace = new Populace({ g, scene, ui, ground: (x, z) => terrain(x, z), free: g.detail.free, plan: g.detail.plan });
   g.rooms = new Interiors({ g, scene, sp, ui, sfx, L, pos, need, busy, face, sit, dressUp, setYaw: y => { yaw = y; }, floorY, plan: g.detail.plan, sites: SITES.map(([, n, x, z]) => { const f = front(x, z); return [n, f.x, f.z, f.nx, f.nz]; }), bowl: () => g.venues.open('lanes', 'bowl'), chess: () => g.venues.chess(), dealer: () => g.venues.open('dealer', 'dealer') });
-  g.setView = (y, q = pitch) => { yaw = y; pitch = q; }; g.play = new Play({ g, scene, ui, sfx, L, pos, net });
+  g.setView = (y, q = pitch) => { yaw = y; pitch = q; }; g.play = new Play({ g, scene, ui, sfx, L, pos, net }); g.tables = new Tables({ g, scene, sp, ui, sfx, L, pos, net, busy, need });
   const homeSofa = () => Object.values(ctx.items).filter(i => i.seat?.sofa && !i.off).sort((a, b) => Math.hypot(a.x - ctx.items.tv.x, a.z - ctx.items.tv.z) - Math.hypot(b.x - ctx.items.tv.x, b.z - ctx.items.tv.z))[0]?.seat;
   g.movie = new Movie({ g, net, ui, sfx, L, pos, need, atHome, touch, stand, sitOn: s => sit(s), sofa: homeSofa, spot: [0, 0, 0], plane: () => ctx.bigPic, tv: () => [ctx.items.tv.x, ctx.items.tv.z], chat: () => openChat(), dim: k => { ctx.dimK = k; ctx.applyLights(); } }); ctx.movieCard = () => g.movie.card();
   streets = g.streets = new Streets({ g, scene, sp, ui, sfx, ground: floorY }); quests = g.quests = new Missions({ g, ui, sfx, streets }); g.city.update(pos.x, pos.z);
@@ -230,7 +231,7 @@ function usable() {
   for (const u of sp.uses) { const dx = u.x - pos.x, dz = u.z - pos.z, d = Math.hypot(dx, dz); if (d > u.r || Math.abs(u.y - pos.y - 1) > 1.3) continue; const l = u.label(); if (l) c.push([d - .5 * (dx * fx + dz * fz) / (d || 1), l, u.act]); }
   for (const q of g.life.guests) { const n = npcs.find(m => m.id === q.id), d = Math.hypot(q.x - pos.x, q.z - pos.z); if (n && d < 2 && Math.abs(q.y - pos.y) < 1) c.push([d - .3, 'Talk to ' + n.name, () => { n.x = q.x; n.z = q.z; talk(n); }]); } if (pos.y > 2.5 || g.life.walking != null) g.life.petOptions(c); for (const n of npcs) if (n.st.act !== 'home' && !g.life.busyGuest(n.id)) { const dx = n.x - pos.x, dz = n.z - pos.z, d = Math.hypot(dx, dz); if (d < 2.1 && Math.abs(n.y - pos.y) < 1) c.push([d - .5 * (dx * fx + dz * fz) / (d || 1) - .1, 'Talk to ' + (g.p.npc[n.id] ? n.name : n.role.toLowerCase().includes('at no') ? 'your neighbour' : 'the ' + n.role.toLowerCase()), () => talk(n)]); }
   { const w = g.crowd.near(pos); if (w && w.p.talk) c.push([w.d - .45, `Talk to ${w.p.name}`, () => { face(w.x, w.z); w.p.talk(w); }]); }
-  g.rooms.options(c); g.play.options(c); g.movie.options(c); if (g.rooms.here) { const w = g.populace.near(pos, 1.7); if (w) c.push([w.d - .1, `Talk to ${g.populace.name(w.p)}`, () => { face(w.x, w.z); g.populace.talk(w); }]); } else if (LEVEL > 0 && !g.ship.on && pos.y < 1) { const e = boardNear(pos); if (e) c.push([e.d + .3, `Read the board of ${e.name}`, () => { const h = L.minuteOf(g.t) / 60, v = now(e, h); ui.talk(e.name, `${USES[e.use].label}, ${e.floors} ${e.floors > 1 ? 'floors' : 'floor'}${e.shops ? ', shops below' : ''}`, `${v.line} About ${v.people} people inside: ${USES[e.use].who}.`, [['Thanks', () => ui.close()]]); }]); }
+  g.rooms.options(c); g.play.options(c); g.tables.options(c); g.movie.options(c); if (g.rooms.here) { const w = g.populace.near(pos, 1.7); if (w) c.push([w.d - .1, `Talk to ${g.populace.name(w.p)}`, () => { face(w.x, w.z); g.populace.talk(w); }]); } else if (LEVEL > 0 && !g.ship.on && pos.y < 1) { const e = boardNear(pos); if (e) c.push([e.d + .3, `Read the board of ${e.name}`, () => { const h = L.minuteOf(g.t) / 60, v = now(e, h); ui.talk(e.name, `${USES[e.use].label}, ${e.floors} ${e.floors > 1 ? 'floors' : 'floor'}${e.shops ? ', shops below' : ''}`, `${v.line} About ${v.people} people inside: ${USES[e.use].who}.`, [['Thanks', () => ui.close()]]); }]); }
   if (!g.rooms.here) { const w = g.populace.near(pos); if (w) c.push([w.d - .2, `Talk to ${g.populace.name(w.p)}`, () => { face(w.x, w.z); g.populace.talk(w); }]); }
   c.push(...streets.options(pos)); { const q = nearMark(3.2); if (q) c.push([-.5, q.name, () => quests.offer(q)]); }
   for (const o of company(1.9)) c.push([.1, 'Hug ' + o.name, () => { face(o.x, o.z); g.emote('hug'); net.emit('act', { k: 'hug', to: o.peer }); need({ social: 18, joy: 8 }); }], [.2, 'Together', () => { face(o.x, o.z); ui.sheet('With ' + o.name, [['Suggest something to do', () => { ui.close(); g.mem.plan(o); }], ['Wave', () => { ui.close(); g.emote('wave'); }], ['Selfie together', () => { ui.close(); g.photo(true); g.selfie = true; }], ...g.life.together(o)].map(([t, f]) => el('button', { className: 'alt', text: t, on: f }))); }]);
@@ -275,7 +276,7 @@ function tick(dt, render = true) {
   if (g.playing && (g.netT = (g.netT || 0) + dt) > .066) { g.netT = 0; const r = v => +v.toFixed(2); net.presence({ n: p.name, l: p.look, p: [r(pos.x), r(pos.y), r(pos.z), r(pos.r)], v: r(moved > .1 && !g.sea.swim ? g.speed : 0), a: act, h: g.seat?.s.h ?? .45, o: load, j: p.it?.on ? 'it' : p.hos?.on ? 'hos' : null, h2: g.ship.state(), b: g.sea.state(), s: g.sea.seat(), e: p.sea?.gear, c: g.mode === 'drive' ? [streets.car.kind, streets.car.color] : null }); }
   g.life.tick(dt, pos.x > -24 && pos.x < 24 && pos.z > -62 && pos.z < 26, atHome());
   // --- people in the walk-in buildings ---
-  if (g.playing) { g.crowd.update(dt, g.t, pos); if (!g.ship.on) g.rooms.update(dt, L.minuteOf(g.t) / 60); g.play.tick(dt); if (!g.ship.on) g.populace.update(dt, pos, L.minuteOf(g.t) / 60); for (const c of [g.crowd, g.populace]) for (const b of c.live.values()) { const o = b.root.position; b.root.visible = Math.hypot(o.x - cam.position.x, o.z - cam.position.z) > .95 || Math.abs(o.y + 1 - cam.position.y) > 1.6; } /* nobody stands in front of the lens */ showAreas(cam.position); for (const s of g.sites) s.tick(dt); }
+  if (g.playing) { g.crowd.update(dt, g.t, pos); if (!g.ship.on) g.rooms.update(dt, L.minuteOf(g.t) / 60); g.play.tick(dt); g.tables.tick(dt); if (!g.ship.on) g.populace.update(dt, pos, L.minuteOf(g.t) / 60); for (const c of [g.crowd, g.populace]) for (const b of c.live.values()) { const o = b.root.position; b.root.visible = Math.hypot(o.x - cam.position.x, o.z - cam.position.z) > .95 || Math.abs(o.y + 1 - cam.position.y) > 1.6; } /* nobody stands in front of the lens */ showAreas(cam.position); for (const s of g.sites) s.tick(dt); }
   if (g.playing) g.mem.tick(dt);
   // --- doors open for anybody nearby ---
   const crowdWalk = [...g.crowd.walkers(), ...g.life.guests];

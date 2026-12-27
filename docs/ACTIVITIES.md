@@ -11,8 +11,8 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 
 | Activity | State | Today | Gap |
 |---|---|---|---|
-| Restaurant dates | Partial | Full table service on the cruise ship: sit, order, waiter, eat | City restaurants only sell food at the counter |
-| Cafe dates | Partial | Order, carry, sit, sip | No table service, no outdoor tables in most |
+| Restaurant dates | Works (0.15) | Table service in every city restaurant and on the cruise ship: menu, waiter, courses, tasting, toast, candle, one bill or two | Outdoor tables |
+| Cafe dates | Works (0.15) | Order and carry, or table service inside | No outdoor tables in most |
 | Movie dates | Works (0.14) | At home: real films on your own screen, in step, see [MOVIES.md](MOVIES.md). Star Cinema: ticket, popcorn, seats, films by the clock | |
 | Karaoke | Works (0.13) | Echo Karaoke: four songs, solo or duet | More songs |
 | Bowling | Works (0.13) | On the real lane, two players | |
@@ -104,7 +104,7 @@ Each step is finished, tested with two players and put online before the next on
 
 1. **Buildings.** Done in 0.12.0.
 2. **Shared activities.** Done in 0.13.0. One system: walk to a table, start, a friend joins, everybody nearby sees the same game.
-3. **Entertainment.** Pool, darts, bowling, arcade, cinema and karaoke are done in 0.13.0. Next: restaurants with table service, nightclub and live music, mini golf, go-karts, amusement park.
+3. **Entertainment.** Pool, darts, bowling, arcade, cinema and karaoke are done in 0.13.0. Restaurants with table service are done in 0.15.0. Next: nightclub and live music, mini golf, go-karts, amusement park.
 4. **Home.** Photo wall, gifts, sitting close, two cooks, decorating other homes, souvenirs on a shelf.
 5. **Sea.** Volleyball, sandcastles, picnic, parasailing, banana boat, windsurfing, water taxi, yacht cabin.
 6. **Countryside.** Trails, camping and stars, horses, bicycles, zipline, climbing, cave, lake, wildlife, fruit.
