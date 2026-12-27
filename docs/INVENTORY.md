@@ -8,23 +8,23 @@ Made by `node tests/inventory.mjs` from the same rules the game builds with. One
 | With an inside you can walk into | 1,393 |
 | Without an inside | 35 factory chimneys, solid |
 | Floors and decks, census only | 4,597 |
-| Rooms | 87,542 |
-| Pieces of furniture and equipment | 1,625,202 |
-| Places where a person can work, sit or sleep | 283,830 |
-| Things to use (seats, machines, shelves, doors, lifts) | 391,059 |
+| Rooms | 87,513 |
+| Pieces of furniture and equipment | 1,624,645 |
+| Places where a person can work, sit or sleep | 284,298 |
+| Things to use (seats, machines, shelves, doors, lifts) | 391,013 |
 | Structures entered in a real browser, all floors | 1,385 of 1,385 (4,597 floors) |
 
 ## By category
 
 | Category | Structures | Floors | Rooms | Furniture | Places for people | Browser passed |
 |---|---|---|---|---|---|---|
-| Family house | 886 | 1,481 | 8,886 | 123,466 | 9,977 | 886 |
-| Flats | 202 | 1,125 | 27,409 | 556,278 | 77,912 | 202 |
+| Family house | 886 | 1,481 | 8,886 | 123,358 | 9,977 | 886 |
+| Flats | 202 | 1,125 | 27,387 | 555,992 | 77,967 | 202 |
 | Works | 111 | 76 | 794 | 24,766 | 7,621 | 76 |
-| Offices | 95 | 1,091 | 26,387 | 542,955 | 123,556 | 95 |
-| Hotel | 53 | 442 | 17,283 | 251,121 | 26,641 | 53 |
-| Clinic | 27 | 154 | 3,358 | 57,033 | 15,750 | 27 |
-| College | 23 | 187 | 3,231 | 66,342 | 21,837 | 23 |
+| Offices | 95 | 1,091 | 26,387 | 542,938 | 123,641 | 95 |
+| Hotel | 53 | 442 | 17,283 | 251,048 | 26,981 | 53 |
+| Clinic | 27 | 154 | 3,358 | 57,024 | 15,781 | 27 |
+| College | 23 | 187 | 3,224 | 66,278 | 21,794 | 23 |
 | Terrace house | 13 | 26 | 156 | 2,035 | 172 | 13 |
 | Passenger aircraft | 4 | 4 | 4 | 284 | 16 | 4 |
 | Airport terminal | 1 | 1 | 1 | 266 | 228 | 1 |
@@ -68,6 +68,6 @@ Made by `node tests/inventory.mjs` from the same rules the game builds with. One
 2. **Browser, every floor** (`tests/everydoor.mjs`): stand at the door, go in by the prompt, stand on every floor, take steps, come out at the same door.
 3. **Browser, on foot** (`tests/inside.mjs`): 28 buildings of every kind, walking through several rooms, using the lift, sitting down, saving inside.
 
-Not covered: nobody has looked at all 87,542 rooms by eye. Pictures were checked for a selection of each kind.
+Not covered: nobody has looked at all 87,513 rooms by eye. Pictures were checked for a selection of each kind.
 
 No structure is outstanding.

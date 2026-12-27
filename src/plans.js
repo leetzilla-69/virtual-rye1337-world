@@ -100,7 +100,7 @@ const UP = {
 };
 const CORE = { homes: ['wash', 'bikes', 'store', 'meters'], offices: ['wc', 'print', 'server', 'store', 'focus', 'wc'], hotel: ['linen', 'store', 'icebar', 'plantroom'], clinic: ['wc', 'supply', 'nurses', 'store', 'wc'], college: ['wc', 'lockers', 'store', 'focus', 'wc'], street: ['wc', 'store'] }, HALL = { offices: 'atrium', college: 'hallbig', clinic: 'waitbig', hotel: 'ballroom', homes: 'garden' };
 function block(P) {
-  if (P.s.special === 'bowling' && P.entries.length) return longhall(P, 'bowling');
+  if (['bowling', 'cinema', 'karaoke', 'poolhall', 'arcadehall'].includes(P.s.special) && P.entries.length) return longhall(P, P.s.special);
   const { s, L, W, D, seed } = P, u = s.uid in WANT ? s.uid : 'offices', short = Math.min(W, D), ground = P.entries.length > 0, C2 = u === 'clinic' || u === 'college' ? 2.5 : CW, uns = P.units = [];
   if (short >= 24) { // ring: rooms along the glass, a corridor all round, a core in the middle
     const R = Math.min(DEEP[u], (short - C2 * 2 - 5) / 2), e = R + C2 * .5 + 1.4; P.ring = { R, C: C2 };
@@ -183,7 +183,7 @@ export function inside(P, e) { const g = 1.05; return e.side === 'N' ? [e.u, g, 
 export { T, HALL };
 
 /** Window openings along a side: [from, to, sill, head]. They sit where the facade shows its windows. */
-export function windows(P, side) {
+export function windows(P, side) { if (/^(cinema|karaoke)$/.test(P.s.special) && !P.L.k) return []; /* dark rooms */
   const { L, W, D } = P, len = side === 'N' || side === 'S' ? W : D, O = [], top = L.H - .2; if (L.glass?.includes(side)) { for (let u = .3; u < len - 1; u += 3) O.push([u, Math.min(len - .3, u + 2.8), .5, Math.min(top, 3)]); return O; } if (L.plane) { if (len > 10) for (let u = 1.2; u < len - 1.6; u += 1.05) O.push([u, u + .34, .95, 1.45]); return O; } if (L.curtain) return len > 7 ? [[len * .5 - 3, len * .5 - 1.8, .85, 2.2], [len * .5 + 1.8, len * .5 + 3, .85, 2.2]] : []; if (L.style === 2 || L.style === -1) return O; if (L.host || !L.fl) { for (let u = .4; u < len - 1; u += 3) O.push([u, Math.min(len - .3, u + 2.7), .6, top]); return O; }
   const shop = L.f === 0 && L.style < 1.5 && L.fl < 6, [a, b, lo, hi, gf] = shop ? [.06, .94, .05, .8, L.style === 1 ? 0 : .49] : L.style === 1 ? [.05, .95, .1, .94, 0] : L.style === 3 ? [.27, .73, .3, .8, .28] : [.2, .8, .26, .82, .33], hw = len / 2 + T, n = Math.ceil(hw / L.bay) + 1; for (let k = -n; k <= n; k++) { const c = (k + .5) * L.bay; if (gf && Math.abs(c) + L.bay * gf > hw + .02) continue; const u0 = Math.max(.06, len / 2 + (k + a) * L.bay), u1 = Math.min(len - .06, len / 2 + (k + b) * L.bay); if (u1 - u0 > .25) O.push([u0, u1, lo * L.fl, Math.min(top, hi * L.fl)]); } return O;
 }

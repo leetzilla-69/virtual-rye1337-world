@@ -24,5 +24,5 @@ const PIC = {
 };
 let ctxSong = '';
 /** Draws the current picture. w: what is on, shared by everybody at home. */
-export function drawTV(c, w0, h0, watch, now, ctx) { g = c; W = w0; H = h0; const a = onAir(watch, now); T = a.sec % 5000; ctxSong = ctx.song?.() || ''; g.textAlign = 'left'; (PIC[a.pic] || PIC.end)(a, ctx); if (a.film >= 0 && !['title', 'end'].includes(a.pic)) { R('rgba(0,0,0,.55)', 0, H - 46, W, 46); text(a.words, W / 2, H - 23, 19, '#fff', 500, 'center'); const f = Math.min(1, a.k * 6, (1 - a.k) * 6); if (f < 1) { g.globalAlpha = 1 - f; R('#000', 0, 0, W, H); g.globalAlpha = 1; } } return a; }
+export function drawTV(c, w0, h0, watch, now, ctx) { if (w0 !== 512) { c.save(); c.scale(w0 / 512, h0 / 288); const a = drawTV(c, 512, 288, watch, now, ctx); c.restore(); return a; } g = c; W = w0; H = h0; const a = onAir(watch, now); T = a.sec % 5000; ctxSong = ctx.song?.() || ''; g.textAlign = 'left'; (PIC[a.pic] || PIC.end)(a, ctx); if (a.film >= 0 && !['title', 'end'].includes(a.pic)) { R('rgba(0,0,0,.55)', 0, H - 46, W, 46); text(a.words, W / 2, H - 23, 19, '#fff', 500, 'center'); const f = Math.min(1, a.k * 6, (1 - a.k) * 6); if (f < 1) { g.globalAlpha = 1 - f; R('#000', 0, 0, W, H); g.globalAlpha = 1; } } return a; }
 export { FILMS };

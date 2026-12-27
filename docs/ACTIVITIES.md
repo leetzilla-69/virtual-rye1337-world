@@ -1,6 +1,6 @@
 # Activity audit and roadmap
 
-Checked in the code on 27 December 2026 against the two lifestyle prompts, before any of it was built. The state is what a player can do, not what can be seen.
+Checked in the code on 27 December 2026 against the two lifestyle prompts, before any of it was built. Rows marked 0.13 were changed since then. The state is what a player can do, not what can be seen.
 
 - **Works**: a place, objects, movement, a full loop, and both players share it where that makes sense
 - **Partial**: playable, but something on that list is missing
@@ -13,11 +13,12 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 |---|---|---|---|
 | Restaurant dates | Partial | Full table service on the cruise ship: sit, order, waiter, eat | City restaurants only sell food at the counter |
 | Cafe dates | Partial | Order, carry, sit, sip | No table service, no outdoor tables in most |
-| Movie dates | Partial | Four films on the TV at home, same picture for both; show on the ship | No cinema |
-| Karaoke | Missing | | |
-| Bowling | Partial | Five frames as a flat picture, alone | On the real lane, with a friend |
-| Pool, snooker | Visual | A table and a line of text | All of it |
-| Darts, table tennis, table football, air hockey | Visual or missing | Table football is a line of text | All of it |
+| Movie dates | Works (0.13) | Star Cinema: ticket, popcorn, seats side by side, films by the clock | Choosing the film |
+| Karaoke | Works (0.13) | Echo Karaoke: four songs, solo or duet | More songs |
+| Bowling | Works (0.13) | On the real lane, two players | |
+| Pool | Works (0.13) | Eight-ball at every table | Snooker |
+| Darts | Works (0.13) | 301 at every board | |
+| Table tennis, table football, air hockey | Visual or missing | Table football is a line of text | All of it |
 | Chess, checkers, four in a row, quiz | Works | Two players online, or neighbours | |
 | Dancing, hugs, holding hands, selfies | Works | Real movements, both see them | Sitting close together |
 | Cooking together | Partial | 23 recipes, shared kitchen and dishes | Two people on one dish |
@@ -45,9 +46,9 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 
 | Venue | State | Today |
 |---|---|---|
-| Arcade | Visual | Machines stand in games rooms; two arcade games exist, but only at home |
-| Bowling alley | Partial | Bay Lanes |
-| Cinema, karaoke, nightclub, live music, comedy | Missing | |
+| Arcade | Partial (0.13) | Every machine runs two games; no races side by side yet |
+| Bowling alley, cinema, karaoke | Works (0.13) | Bay Lanes, Star Cinema, Echo Karaoke |
+| Nightclub, live music, comedy | Missing | |
 | Amusement park, go-karts, VR centre, escape rooms, mini golf | Missing | |
 | Sports centre | Missing | The stadium can be visited, not played in |
 | Museum, gallery | Missing | |
@@ -94,7 +95,7 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 | Part | State | Gap |
 |---|---|---|
 | Presence, chat, voice, reconnect, saving, shared home | Works | |
-| One way to start and join an activity at a place | Missing | Every game has its own messages. This is built first |
+| One way to start and join an activity at a place | Works (0.13) | `src/play.js` |
 | A server that decides money | Missing | Kept as a known limit of the free plan |
 
 ## Order of work
@@ -102,8 +103,8 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 Each step is finished, tested with two players and put online before the next one starts.
 
 1. **Buildings.** Done in 0.12.0.
-2. **Shared activities.** One system: walk to a table, start, a friend joins, everybody nearby sees the same game.
-3. **Entertainment.** Pool, darts, bowling on the real lane, arcade, cinema, karaoke. Then restaurants with table service, nightclub and live music, mini golf, go-karts, amusement park.
+2. **Shared activities.** Done in 0.13.0. One system: walk to a table, start, a friend joins, everybody nearby sees the same game.
+3. **Entertainment.** Pool, darts, bowling, arcade, cinema and karaoke are done in 0.13.0. Next: restaurants with table service, nightclub and live music, mini golf, go-karts, amusement park.
 4. **Home.** Photo wall, gifts, sitting close, two cooks, decorating other homes, souvenirs on a shelf.
 5. **Sea.** Volleyball, sandcastles, picnic, parasailing, banana boat, windsurfing, water taxi, yacht cabin.
 6. **Countryside.** Trails, camping and stars, horses, bicycles, zipline, climbing, cave, lake, wildlife, fruit.

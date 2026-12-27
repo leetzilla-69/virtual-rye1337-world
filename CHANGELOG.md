@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0, 27 December 2026: play together
+
+- New street by Bay Lanes: Star Cinema, Corner Pocket (pool and darts), Pixel Pier Arcade, Echo Karaoke.
+- Shared games at a real table: start, invite a friend, they join at the same table. Both see the same balls, darts and pins. Or play against Mateus, Sofia or Uncle Lin.
+- Pool (eight-ball), darts (301) and bowling (five frames each) in 3D. Every pool table and lane in the world is playable, also in houses and hotels.
+- Karaoke: four songs with our own words, alone or as a duet on the same beat.
+- Cinema: films run by the clock, so everybody sees the same scene. Tickets and popcorn.
+- Arcade machines run Bay Racer and Brick Harbour.
+- Fixed: in some houses the staircase was missing although it could be climbed, and in 25 lift lobbies the stairs stood in the way of the lift.
+- Fixed: next to a friend, seats and objects were pushed out of the prompts.
+- New: `docs/ACTIVITIES.md`, `src/playsim.js`, `src/play.js`, `tests/playsim.test.mjs`, `tests/together.mjs`.
+
 ## 0.12.0, 27 December 2026: every door opens
 
 - You can walk into every building: 1,385 structures, 4,597 floors, 87,542 rooms of 117 kinds. Go to a door and press Go into. Lifts, stairs and ladders lead to the other floors. Only 35 factory chimneys are solid.

@@ -92,3 +92,7 @@ Traffic, police and passers-by run on each device and are not shared. Money is c
 ## Rooms inside every building
 
 `plans.js` (census, floor plans) and `furnish.js` (room recipes) are pure rules and run in Node, so one unit test can check every room of the world. `inside.js` turns a floor into geometry, walls and people on entering. `wares.js` holds the extra furniture, `crewdeck.js` the ship's crew deck and extra guest furniture, `stadium.js` the stadium, `dress.js` furniture in huts and kiosks. Plans depend only on the building's number, so nothing is sent over the network and all players see the same rooms.
+
+## Shared games
+
+`playsim.js` holds the rules: a state and a move give the next state, with no randomness, so two browsers agree. `play.js` draws the game at its real table and carries it over the network. Whoever opens the game keeps the true state and repeats it every three seconds; moves travel as a few numbers. Each message is checked: right player, right turn, numbers in range.
