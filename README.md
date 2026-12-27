@@ -1,4 +1,4 @@
-# Virtual Rye1337 World
+# 1337 World
 
 A life simulation for two people, set in the coastal town of **Aurelia Bay**. It runs in the browser on Windows and Android from one codebase.
 

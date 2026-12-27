@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.2, 27 December 2026: a new name
+
+- The game is called 1337 World. The city is still Aurelia Bay. The web address and saved characters stay as they were.
+
 ## 0.18.1, 27 December 2026: Google, and nothing else
 
 - A search from the TV opens Google itself, with your words, in your own browser. Bing is gone, and with it the grey pages. Typing google.com shows a Google search box on the TV.
