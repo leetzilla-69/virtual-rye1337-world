@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1, 27 December 2026: Google, and nothing else
+
+- A search from the TV opens Google itself, with your words, in your own browser. Bing is gone, and with it the grey pages. Typing google.com shows a Google search box on the TV.
+
 ## 0.18.0, 27 December 2026: teleport
 
 - Admins have Teleport in the phone: to any place, into any building by name, to any point of the map, or to a player.
