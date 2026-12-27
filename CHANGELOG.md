@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0, 27 December 2026: graphics LEVEL 0 and LEVEL 1
+
+- One global variable, `LEVEL` (0 to 9), switched at once with the number keys, with `?level=N` in the address, or in the console. LEVEL 0 is the original picture. LEVEL 1 is the new default. 2 to 9 are accepted but draw LEVEL 1 until they are built.
+- LEVEL 1 adds about 269,000 small pieces to the city: window frames, balconies, shopfronts, awnings, signs, pipes, air conditioners, roof plant, traffic lights, road signs, crossings, kerbs, poles and wires, street furniture, hedges, garden doors, grass and rocks.
+- Wave and Dance moved from 1 and 2 to Shift+1 and Shift+2.
+- New: `tests/shot.mjs` (repeatable screenshots), `tests/level.mjs`, `tests/streetplan.test.mjs`, `docs/GRAPHICS.md`.
+
 
 
 

@@ -23,7 +23,8 @@ Needs Node 20 or later, internet access (Three.js and the font load from a CDN) 
 | Look | Drag, wheel to zoom | Drag on the right |
 | Use | E, F, G, X | Tap the prompt |
 | Phone, chat | P, T | Buttons, top right |
-| Wave, dance | 1, 2 | Phone, Moves |
+| Wave, dance | Shift+1, Shift+2 | Phone, Moves |
+| Graphics LEVEL | 0 to 9 | Add `?level=0` or `?level=1` to the address |
 
 ## What works
 

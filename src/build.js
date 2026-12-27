@@ -201,6 +201,8 @@ export function plantMaterials() {
     float sw=sin(uT*1.7+wp.x*.6+wp.z*.4)+.5*sin(uT*3.9+wp.x*1.9+wp.y*2.);transformed.xz+=sw*(.015+.05*uW)*clamp(wp.y*.3,0.,1.6);`); }; };
   wind(leafMat); wind(frondMat);
 }
+/** The leaf-card material that all trees and hedges share. */
+export const leaves = () => leafMat;
 export const windU = { t: { value: 0 }, w: { value: .3 } };
 /** Leaf cards on blobs, with outward normals so the crown shades like a volume. */
 export function crown(blobs, cards, size, seed) {
