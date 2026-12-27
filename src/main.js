@@ -265,7 +265,7 @@ function tick(dt, render = true) {
   if (g.playing && (g.netT = (g.netT || 0) + dt) > .066) { g.netT = 0; const r = v => +v.toFixed(2); net.presence({ n: p.name, l: p.look, p: [r(pos.x), r(pos.y), r(pos.z), r(pos.r)], v: r(moved > .1 && !g.sea.swim ? g.speed : 0), a: act, h: g.seat?.s.h ?? .45, o: load, j: p.it?.on ? 'it' : p.hos?.on ? 'hos' : null, h2: g.ship.state(), b: g.sea.state(), s: g.sea.seat(), e: p.sea?.gear, c: g.mode === 'drive' ? [streets.car.kind, streets.car.color] : null }); }
   g.life.tick(dt, pos.x > -24 && pos.x < 24 && pos.z > -62 && pos.z < 26, atHome());
   // --- people in the walk-in buildings ---
-  if (g.playing) { g.crowd.update(dt, g.t, pos); if (!g.ship.on) g.populace.update(dt, pos, L.minuteOf(g.t) / 60); showAreas(cam.position); for (const s of g.sites) s.tick(dt); }
+  if (g.playing) { g.crowd.update(dt, g.t, pos); if (!g.ship.on) g.populace.update(dt, pos, L.minuteOf(g.t) / 60); for (const c of [g.crowd, g.populace]) for (const b of c.live.values()) { const o = b.root.position; b.root.visible = Math.hypot(o.x - cam.position.x, o.z - cam.position.z) > .95 || Math.abs(o.y + 1 - cam.position.y) > 1.6; } /* nobody stands in front of the lens */ showAreas(cam.position); for (const s of g.sites) s.tick(dt); }
   if (g.playing) g.mem.tick(dt);
   // --- doors open for anybody nearby ---
   const crowdWalk = [...g.crowd.walkers(), ...g.life.guests];

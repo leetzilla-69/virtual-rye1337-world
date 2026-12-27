@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1, 27 December 2026
+
+- People who stand right in front of the camera are not drawn.
+
 ## 0.11.0, 27 December 2026: a city with people in it
 
 - Every room you can enter is furnished: the IT office (3 floors), the hospital (2 floors, with new consultation, treatment and imaging rooms, bathrooms and a lift lobby), market, cafe, church, temple, the lobby, lounge and gym of Casuarina Court, and the walls and ceilings of the flat. 2,960 pieces and 13,600 small things, all checked for overlaps, doors and reach.
