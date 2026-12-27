@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.2, 27 December 2026
+
+- Fixed: with High graphics and closed curtains (film mood), a black block covered much of the screen at home. Two points of the curtain had no direction, and the glow spread the invalid pixels.
+- High graphics now cleans invalid pixels before the glow, so no object can cause this again. New test: `tests/clean.mjs`.
+
 ## 0.13.1, 27 December 2026
 
 - Fixed: at home the camera could back into the desk, and the black monitor covered most of the screen. The camera now rises over furniture, and what stands right against the lens is not drawn.
