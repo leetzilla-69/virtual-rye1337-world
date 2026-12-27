@@ -6,6 +6,8 @@
 - Sites that forbid being shown inside other pages (Netflix, Google, Facebook, TikTok and more) say so and open in your own browser.
 - Typing google.com runs a search inside the TV with Bing, because Google refuses to be shown inside other pages.
 - The game cannot see what you type on a website and keeps no logins. Each player has their own page; it is not shared or synchronised.
+- Your own server at home (an address like 192.168.1.20:8096, or one without https) opens in your browser window; with https it plays on the TV.
+- Admin: a page to block and unblock websites on the TV (phone, Admin, Websites on the TV).
 - New: `src/webtv.js`, `tests/webtv.mjs`.
 
 ## 0.15.0, 27 December 2026: a table for two
