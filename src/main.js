@@ -103,7 +103,7 @@ const ITEM = id => L.ITEMS[id];
 g.ideas = () => {
   const o = [], p = g.p, f = g.home.fridge, can = Object.keys(L.RECIPES).filter(r => !L.missing(r, f, p.bag).length); if (p.job) o.push([`Deliver ${p.job.left.length} more parcel${p.job.left.length > 1 ? 's' : ''}: ${p.job.left.map(h => L.HOUSES[h][1]).join(', ')}`, null]);
   if (quests.next) o.push([`Story: ${quests.next.name}, with ${quests.next.by}`, { name: quests.next.name, x: quests.next.at[0], z: quests.next.at[1] }]); if (L.count(p.bag) && g.home) o.push(['Take your shopping home and unpack it', 'Home']); if (g.home.dishes.length) o.push(['A meal is waiting on the dining table', 'Home']); else if (can.length) o.push([`Cook ${L.RECIPES[can[can.length - 1]].name.toLowerCase()}, you have everything`, 'Home']); else o.push(['The fridge is low. Shop for a recipe', 'Harvest Lane Market']);
-  if (!p.job) o.push(['Pick up a parcel round from the notice board', 'Notice board']); const h = L.minuteOf(g.t) / 60; if (h > 16.5 && h < 19 && g.w.cloud < .6) o.push(['The sun sets soon. Watch it from the beach', 'Beach']); if (h > 6.6 && h < 20) o.push(['Get a coffee from Wei Ming', 'Kopi & Tide']); o.push(['Walk out to the end of the jetty', 'Jetty']); return o.slice(0, 5);
+  if (!p.job) o.push(['Pick up a parcel round from the notice board', 'Notice board']); const h = L.minuteOf(g.t) / 60; if (h > 16.5 && h < 19 && g.w.cloud < .6) o.push(['The sun sets soon. Watch it from the beach', 'Beach']); if (h > 6.6 && h < 20) o.push(['Get a coffee from Faris', 'Kopi & Tide']); o.push(['Walk out to the end of the jetty', 'Jetty']); return o.slice(0, 5);
 };
 
 ctx.act.shelf = sec => {
@@ -119,7 +119,7 @@ ctx.act.notice = (title, lines, days) => ui.sheet(title, [...lines.map(t => el('
 g.offRoad = (x, z) => { const d = districtAt(x, z); if (d === 'hills') return !nearPass(x, z, 9); if (!['homes', 'green', 'park', 'old'].includes(d)) return false; const i = Math.round((x - 36) / 100), j = z > -55 ? 0 : Math.round((-z - 10) / 100); return Math.abs(x - VX(i)) > 9 && Math.abs(z - HZ(Math.min(HMAX, j))) > 9; };
 g.busted = fine => { ui.big('Busted', fine ? `You pay a fine of A$${fine}` : 'You had no money, so they made you sweep the yard'); quests.fail('The police caught you.'); Object.assign(pos, { x: 486, z: -311.5, y: .12, r: 0 }); yaw = Math.PI; g.saveMe(); }; g.setYaw = y => { yaw = y; };
 ctx.act.cafe = () => {
-  if (npcs.find(n => n.id === 'wei').st.act !== 'work') return ui.toast('The café is closed. Wei Ming opens around seven.');
+  if (npcs.find(n => n.id === 'wei').st.act !== 'work') return ui.toast('The café is closed. Faris opens around seven.');
   ui.sheet('Kopi & Tide', Object.entries(L.CAFE).map(([k, c]) => ui.row({ kopi: '#5b3a22', latte: '#c79a6c', tart: '#e8b23a' }[k], c.name, k === 'tart' ? 'Baked this morning' : 'To drink here or outside', el('b', { text: 'A$' + c.price }), () => { if (!L.pay(g.p, -c.price, 'Kopi & Tide', g.t)) { sfx.bad(); return ui.toast('You do not have enough money.'); } sfx.coin(); ui.close(); g.cup = { k, left: 3 }; ui.toast(`${c.name}. Take a seat, or drink it on the way.`); g.saveMe(); })));
 };
 const sip = () => { const c = L.CAFE[g.cup.k], seated = !!g.seat; busy(seated ? 'sitdrink' : 'drink', 3, () => { g.cup.left--; const f = 1 / 3; L.boost(g.p.needs, { food: c.food * f, energy: c.energy * f, joy: c.joy * f * (seated ? 1.5 : 1), social: company(4).length ? 6 : 0 }); if (!g.cup.left) { g.cup = null; ui.toast('Finished.'); g.saveMe(); } }); };

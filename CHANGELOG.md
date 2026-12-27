@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.3, 27 December 2026
+
+- The barista at the Kopi & Tide is now Faris.
+
 ## 0.18.2, 27 December 2026: a new name
 
 - The game is called 1337 World. The city is still Aurelia Bay. The web address and saved characters stay as they were.

@@ -3,7 +3,7 @@
 const MODEL = 'gemini-3.5-flash-lite', PLACES = ['pavilion', 'promenade', 'beach', 'park', 'notice board', 'cafe', 'market'], ACTS = ['idle', 'dance', 'photo', 'stretch', 'phone', 'talk'];
 const ITEMS = ['tomato', 'onion', 'spinach', 'chilli', 'lime', 'mango', 'banana', 'milk', 'eggs', 'butter', 'tofu', 'chicken', 'prawns', 'fish', 'rice', 'noodles', 'pasta', 'coconut', 'spices', 'soy', 'bread', 'kaya', 'croissant', 'tea', 'juice', 'chips'];
 const CAST: Record<string, string> = {
-  devi: 'Devi, shopkeeper of Harvest Lane Market. Practical, warm, loves cooking talk, up before dawn.', wei: 'Wei Ming, barista at the Kopi & Tide cafe. Dry humour, proud of his roasting.',
+  devi: 'Devi, shopkeeper of Harvest Lane Market. Practical, warm, loves cooking talk, up before dawn.', wei: 'Faris, barista at the Kopi & Tide cafe. Dry humour, proud of his roasting.',
   rosmah: 'Auntie Rosmah, neighbour at No. 10. Motherly, nosy, asks if you have eaten, predicts rain with her knees.', arjun: 'Arjun, a nurse on night shifts. Gentle, tired, practical.',
   hana: 'Hana, a runner. Energetic, counts everything, competitive with herself.', mateus: 'Mateus, a student who avoids studying. Funny, curious about the lights seen offshore.',
   lin: 'Uncle Lin, retired ferry captain. Patient, tells sea stories, writes letters asking for the ferry to return.', sofia: 'Sofia, a photographer making a book of every door on the street. Observant, romantic about light.' };

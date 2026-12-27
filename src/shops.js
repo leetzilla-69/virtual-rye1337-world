@@ -65,5 +65,5 @@ function cafe(ctx) {
   // tables inside and out
   const table = (x, z, y) => { b.cyl('dark', x, y, z, .2, .2, .02, 18).cyl('dark', x, y, z, .025, .025, .7, 8).cyl('oak', x, y + .7, z, .36, .36, .03, 26); sp.solid(x, y, z, .55, .8, .55, { low: 1 }); const st = [[-.68, 0, 1], [.68, 0, 3]].map(([u, v, r]) => { b.cyl('teak', x + u, y + .43, z + v, .19, .2, .04, 18); for (let k = 0; k < 4; k++) b.box('dark', x + u + (k & 1 ? .12 : -.12), y, z + v + (k & 2 ? .12 : -.12), .025, .44, .025); return [x + u, y, z + v, r * Math.PI / 2]; }); ctx.seat('cafe' + x + z, st, .46, 'Take a seat', { cafe: 1 }); };
   table(19.3, 11.2, Y); table(19.3, 14.6, Y); table(19.6, 8.0, .02); table(24.8, 8.0, .02); scene.add(b.group());
-  sp.use('cafe', 24.2, Y + 1, 12.2, 1.5, 'Order from Wei Ming', () => ctx.act.cafe());
+  sp.use('cafe', 24.2, Y + 1, 12.2, 1.5, 'Order from Faris', () => ctx.act.cafe());
 }
