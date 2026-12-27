@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.0, 27 December 2026: a browser on the TV
+
+- Sit on the sofa and pick Browser, or use the remote. Type an address or words to search. The website stands on the TV; Take control makes it large to click, type and log in.
+- Sites that forbid being shown inside other pages (Netflix, Google, Facebook, TikTok and more) say so and open in your own browser.
+- The game cannot see what you type on a website and keeps no logins. Each player has their own page; it is not shared or synchronised.
+- New: `src/webtv.js`, `tests/webtv.mjs`.
+
 ## 0.15.0, 27 December 2026: a table for two
 
 - Restaurants, cafes and hotel breakfast rooms in the city serve at the table. Sit down, read the menu of the house, order up to four things. A waiter walks over, goes to the kitchen and brings each course.

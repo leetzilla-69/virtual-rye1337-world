@@ -15,10 +15,10 @@ const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/sv
 
 export class UI {
   constructor(g) { this.g = g; this.msgs = []; this.unread = 0; $('#sheet .x').onclick = () => this.close(); this.needBars = Object.keys(NEEDS).map(n => { const b = el('b'); $('#needs').append(el('i', { title: NEEDS[n] }, b)); return [n, b]; }); }
-  get open() { return !$('#sheet').hidden || !$('#talk').hidden || !$('#mini').hidden || !$('#phone').hidden || !$('#maker').hidden; }
+  get open() { return document.body.classList.contains('webbing') || !$('#sheet').hidden || !$('#talk').hidden || !$('#mini').hidden || !$('#phone').hidden || !$('#maker').hidden; }
   toast(t, ms = 4200) { const box = $('#toasts'); while (box.children.length > 2) box.firstChild.remove(); const d = el('div', { className: 'pill', text: t }); box.append(d); setTimeout(() => d.remove(), ms); }
   hud(t, w, p, basket) { const s = clockText(t); if (this.ck !== s) { this.ck = s; $('#clock').textContent = s; } const wx = w.name; if (this.wx !== wx) $('#wx').textContent = this.wx = wx; const m = 'A$' + p.money + (basket ? `  Basket A$${basket}` : ''); if (this.cash !== m) $('#cash').textContent = this.cash = m; for (const [n, b] of this.needBars) { const v = Math.round(p.needs[n]); if (b.v !== v) { b.v = v; b.style.width = v + '%'; b.className = v < 25 ? 'low' : ''; } } $('#needs').hidden = p.settings.pace === 'off'; }
-  prompts(list) { const key = list.map(p => p.label).join('|'); this.plist = list; if (key === this.pk) return; this.pk = key; $('#prompts').replaceChildren(...list.map((p, i) => el('button', { on: () => { this.g.kick(); this.plist[i]?.act(); } }, el('kbd', { text: ['E', 'F', 'G', 'X'][i] }), el('span', { text: p.label })))); }
+  prompts(list) { const key = list.map(p => p.label).join('|'); this.plist = list; if (key === this.pk) return; this.pk = key; $('#prompts').replaceChildren(...list.map((p, i) => el('button', { on: () => { this.g.kick(); this.plist[i]?.act(); } }, el('kbd', { text: ['E', 'F', 'G', 'X', 'C'][i] }), el('span', { text: p.label })))); }
   way(w, ang, dist) { const e = $('#way'); e.hidden = !w; if (!w) return; e.querySelector('svg').style.transform = `rotate(${ang}rad)`; const s = `${w.name}, ${Math.round(dist)} m`; if (this.ws !== s) e.querySelector('span').textContent = this.ws = s; }
 
   // ---------- sheets ----------

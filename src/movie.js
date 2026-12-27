@@ -74,7 +74,7 @@ export class Movie {
   near() { return this.atHome(); }
   /** Called from a tap or a key, which is what browsers want before they allow sound. */
   async join() {
-    const s = this.r.s; if (!s || this.on) return; if (s.src.t === 'link') return this.menu(); this.ui.close(); let file = null; if (s.src.t === 'file') { file = this.file; if (!file || String(file.size) !== s.src.u && !this.fileOk) { this.file = null; return this.pick(true); } }
+    const s = this.r.s; if (!s || this.on) return; if (s.src.t === 'link') return this.menu(); this.ui.close(); this.g.web?.off(); let file = null; if (s.src.t === 'file') { file = this.file; if (!file || String(file.size) !== s.src.u && !this.fileOk) { this.file = null; return this.pick(true); } }
     this.on = true; this.ended = false; this.state = 'load'; this.root.hidden = false; this.cues = null; this.subOn = !!s.src.s; this.sit(); this.resize('tv'); document.body.classList.add('cinema'); const run = this.run = {}; this.draw(); this.said();
     this.since = Date.now(); setTimeout(() => { if (this.run === run && this.state === 'load') this.said(); }, 16000);
     try { const p = await PLAYERS[s.src.t](this.media, s.src, (st, why, out) => { if (this.run === run) this.event(st, why, out); }, file); if (this.run !== run) return p?.end(); this.p = p; this.gain = -1; if (s.src.s) this.loadSubs(s.src.s); this.sync(true); this.draw(); } catch (e) { if (this.run === run) this.event('error', e.message); }
