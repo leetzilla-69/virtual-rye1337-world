@@ -43,6 +43,7 @@ import { Interiors } from './inside.js';
 import { Play } from './play.js';
 import { Tables } from './tables.js';
 import { Club } from './club.js';
+import { Travel } from './travel.js';
 import { WebTV } from './webtv.js';
 import { Movie } from './movie.js';
 import * as audio from './audio.js';
@@ -168,7 +169,7 @@ function talk(n) {
 net.on('joined', o => { ui.toast(`${o.name} is in Aurelia Bay.`); sfx.msg(); });
 net.on('left', o => { const b = remote.get(o.peer); if (b) { scene.remove(b.root); b.mesh.geometry.dispose(); remote.delete(o.peer); } tags.get(o)?.remove(); tags.delete(o); if (g.playing) ui.toast(`${o.name} left.`); });
 net.on('chat', (o, t) => { sfx.msg(); ui.message(o?.name || 'Someone', t, false); if (o) { bubble(o, t); if (Math.hypot(o.x - pos.x, o.z - pos.z) > 14) ui.toast(`${o.name}: ${t}`); L.boost(g.p.needs, { social: 6 }); } });
-net.on('act', (o, k, toMe, d) => { if (g.movie?.net_(o, k, toMe, d) || g.tables?.net_(o, k, toMe, d) || g.club?.net_(o, k, toMe, d) || g.play?.net_(o, k, toMe, d) || g.life?.net(o, k, toMe, d) || g.sea?.net(o, k, toMe, d) || g.mem?.net(o, k, toMe, d) || g.ship?.net(o, k, toMe, d)) return; if (k === 'tkt' || k === 'slide') return g.office.net(o, d); if (k === 'care') return g.hospital.net(o, d); if (k.startsWith('chess')) { if (toMe) g.venues.chessNet(o, d); return; } if (k[0] === 'v') { if (toMe || !d.to) g.voice.got(o, d); return; } if (toMe && o && k === 'hug' && g.mode === 'walk') { face(o.x, o.z); g.emote('hug'); L.boost(g.p.needs, { social: 18, joy: 8 }); ui.toast(`${o.name} hugs you.`); } });
+net.on('act', (o, k, toMe, d) => { if (g.movie?.net_(o, k, toMe, d) || g.tables?.net_(o, k, toMe, d) || g.club?.net_(o, k, toMe, d) || g.travel?.net_(o, k, toMe, d) || g.play?.net_(o, k, toMe, d) || g.life?.net(o, k, toMe, d) || g.sea?.net(o, k, toMe, d) || g.mem?.net(o, k, toMe, d) || g.ship?.net(o, k, toMe, d)) return; if (k === 'tkt' || k === 'slide') return g.office.net(o, d); if (k === 'care') return g.hospital.net(o, d); if (k.startsWith('chess')) { if (toMe) g.venues.chessNet(o, d); return; } if (k[0] === 'v') { if (toMe || !d.to) g.voice.got(o, d); return; } if (toMe && o && k === 'hug' && g.mode === 'walk') { face(o.x, o.z); g.emote('hug'); L.boost(g.p.needs, { social: 18, joy: 8 }); ui.toast(`${o.name} hugs you.`); } });
 net.on('denied', () => ui.toast('Your last change could not be saved online. The game keeps a copy on this device.', 9000));
 
 // ---------- world ----------
@@ -187,7 +188,7 @@ async function build() {
   fitPlaces(ctx); gfx = graphics({ g, ctx, scene, sp, places: boards(), start: Q.get('level') });
   g.populace = new Populace({ g, scene, ui, ground: (x, z) => terrain(x, z), free: g.detail.free, plan: g.detail.plan });
   g.rooms = new Interiors({ g, scene, sp, ui, sfx, L, pos, need, busy, face, sit, dressUp, setYaw: y => { yaw = y; }, floorY, plan: g.detail.plan, sites: SITES.map(([, n, x, z]) => { const f = front(x, z); return [n, f.x, f.z, f.nx, f.nz]; }), bowl: () => g.venues.open('lanes', 'bowl'), chess: () => g.venues.chess(), dealer: () => g.venues.open('dealer', 'dealer') });
-  g.setView = (y, q = pitch) => { yaw = y; pitch = q; }; g.play = new Play({ g, scene, ui, sfx, L, pos, net }); g.tables = new Tables({ g, scene, sp, ui, sfx, L, pos, net, busy, need }); g.club = new Club({ g, scene, sp, ui, sfx, L, pos, net, need });
+  g.setView = (y, q = pitch) => { yaw = y; pitch = q; }; g.play = new Play({ g, scene, ui, sfx, L, pos, net }); g.tables = new Tables({ g, scene, sp, ui, sfx, L, pos, net, busy, need }); g.club = new Club({ g, scene, sp, ui, sfx, L, pos, net, need }); g.stand = stand; g.travel = new Travel({ g, ui, sfx, pos, floorY, push: p => { for (let i = 0; i < 6; i++) L.pushOut(p, sp.near(p.x, p.z)); } });
   const homeSofa = () => Object.values(ctx.items).filter(i => i.seat?.sofa && !i.off).sort((a, b) => Math.hypot(a.x - ctx.items.tv.x, a.z - ctx.items.tv.z) - Math.hypot(b.x - ctx.items.tv.x, b.z - ctx.items.tv.z))[0]?.seat;
   g.movie = new Movie({ g, net, ui, sfx, L, pos, need, atHome, touch, stand, sitOn: s => sit(s), sofa: homeSofa, spot: [0, 0, 0], plane: () => ctx.bigPic, tv: () => [ctx.items.tv.x, ctx.items.tv.z], chat: () => openChat(), dim: k => { ctx.dimK = k; ctx.applyLights(); } }); g.web = new WebTV({ g, ui, sfx, pos, atHome, touch, sitOn: s => sit(s), sofa: homeSofa, plane: () => ctx.bigPic, tv: () => [ctx.items.tv.x, ctx.items.tv.z], film: s => g.movie.open(s) }); ctx.movieCard = () => g.web.on ? ['', ''] : g.movie.card();
   streets = g.streets = new Streets({ g, scene, sp, ui, sfx, ground: floorY }); quests = g.quests = new Missions({ g, ui, sfx, streets }); g.city.update(pos.x, pos.z);

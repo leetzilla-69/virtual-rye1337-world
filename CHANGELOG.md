@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0, 27 December 2026: teleport
+
+- Admins have Teleport in the phone: to any place, into any building by name, to any point of the map, or to a player.
+- People who stand with you are ticked and come along. Everybody is asked first; a friend can choose "Always go along" once and is then never asked again.
+- TV browser: Google cannot stand inside another page, so the search page has a button that opens Google with your words in your own browser, next to the search that runs on the TV. Searching for the word google no longer leads to a grey page.
+- New: `src/travel.js`, `tests/travel.mjs`.
+
 ## 0.17.1, 27 December 2026: a clearer TV browser
 
 - After a tap on a search result the bar says what a grey page with a sad face means, and Results goes back to the list.
