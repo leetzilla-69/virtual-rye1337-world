@@ -36,7 +36,7 @@ class Sculpt {
 }
 
 function sculpt(l) {
-  const s = new Sculpt(), skin = LOOKS.skin[l.skin], hairC = LOOKS.hairColor[l.hairColor], topC = LOOKS.topColor[l.topColor], botC = LOOKS.bottomColor[l.bottomColor], shoe = LOOKS.shoeColor[l.shoeColor], top = LOOKS.top[l.top], bot = LOOKS.bottom[l.bottom], hair = LOOKS.hair[l.hair];
+  const s = new Sculpt(), skin = LOOKS.skin[l.skin], hairC = LOOKS.hairColor[l.hairColor], topC = l.dress || LOOKS.topColor[l.topColor], botC = l.dress || LOOKS.bottomColor[l.bottomColor], shoe = l.dress || LOOKS.shoeColor[l.shoeColor], top = LOOKS.top[l.top], bot = LOOKS.bottom[l.bottom], hair = LOOKS.hair[l.hair];
   const b = l.build, dark = c => '#' + new THREE.Color(c).multiplyScalar(.72).getHexString(), scarf = hair === 'scarf', fem = LOOKS.body[l.body] === 'female', beard = fem ? 'none' : LOOKS.beard[l.beard], slim = fem ? .88 : 1;
   const body = (x, y) => y > 1.44 ? [IX.chest, IX.head, smooth(1.44, 1.52, y)] : [IX.hips, IX.chest, smooth(1.0, 1.2, y)];
   const loose = top === 'hoodie' ? .02 : top === 'blouse' ? .012 : .006;
@@ -51,13 +51,13 @@ function sculpt(l) {
   if (top === 'hoodie') { s.ball(0, 1.42, -.075, .105, .075, .055, dark(topC), IX.chest, 12, 8); s.ball(0, .98, .118 * b, .085, .05, .022, dark(topC), IX.hips, 10, 6); }
   if (top === 'blouse') s.tube([[.9, .162 * b + .016, .12 * b + .016], [.925, .162 * b + .018, .12 * b + .018], [.95, .16 * b + .016, .12 * b + .016]], dark(topC), body, 16);
   // arms
-  const longSleeve = top !== 'tee';
+  const longSleeve = top !== 'tee', bare = !!l.dress;
   for (const [k, sx] of [['L', 1], ['R', -1]]) {
     const A = IX['arm' + k], F = IX['fore' + k], H = IX['hand' + k], w = (x, y) => y > .93 ? [A, F, 1 - smooth(1.06, 1.18, y)] : [F, H, 1 - smooth(.84, .9, y)];
     const cx = y => sx * ((fem ? .149 : .164) + (1.385 - y) * (fem ? .13 : .1)), e = .005 + loose * .7;
     const R = [[1.418, .018], [1.412, .034], [1.38, .045 * b], [1.32, .049 * b], [1.2, .046 * b], [1.12, .041], [1.02, .039], [.9, .029], [.86, .027]].map(q => [q[0], q[1] * slim]);
     s.tube(R.map(([y, r]) => [y, r, r, cx(y), 0]), skin, w, 10);
-    const cut = longSleeve ? .885 : 1.2, S = [[1.424, .002], ...R].filter(q => q[0] > cut).map(([y, r]) => [y, r < .01 ? r : r + e, r < .01 ? r : r + e, cx(y), 0]); const lr = longSleeve ? .034 + e : .05 * b + e + .006; S.push([cut, lr, lr, cx(cut), 0]); S.push([cut + .012, lr - .012, lr - .012, cx(cut), 0]); s.tube(S, topC, w, 12);
+    if (!bare) { const cut = longSleeve ? .885 : 1.2, S = [[1.424, .002], ...R].filter(q => q[0] > cut).map(([y, r]) => [y, r < .01 ? r : r + e, r < .01 ? r : r + e, cx(y), 0]); const lr = longSleeve ? .034 + e : .05 * b + e + .006; S.push([cut, lr, lr, cx(cut), 0]); S.push([cut + .012, lr - .012, lr - .012, cx(cut), 0]); s.tube(S, topC, w, 12); }
     const hx = cx(.82); s.tube([[.88, .024, .028, cx(.88)], [.835, .02, .038, hx], [.79, .018, .04, hx], [.745, .014, .032, hx, .004], [.71, .007, .014, hx, .006]], skin, () => [H], 10); s.ball(hx - sx * .006, .82, .038, .011, .032, .013, skin, H, 6, 6);
   }
   // legs
@@ -65,11 +65,13 @@ function sculpt(l) {
     const T = IX['leg' + k], C = IX['shin' + k], F = IX['foot' + k], cx = y => sx * (.088 + (.92 - y) * .008);
     const w = (x, y) => y > .8 ? [T, IX.hips, smooth(.86, .97, y) * .7] : y > .25 ? [T, C, 1 - smooth(.44, .57, y)] : [C, F, 1 - smooth(.07, .12, y)];
     s.tube([[.92, .082 * b, .09 * b], [.8, .08 * b, .086 * b], [.64, .066 * b, .072 * b], [.5, .052, .056], [.38, .053, .06, 0, -.008], [.22, .038, .044, 0, -.004], [.1, .034, .04], [.05, .034, .042]].map(r => [r[0], r[1], r[2], cx(r[0]), r[4] || 0]), skin, w, 12);
-    if (bot !== 'skirt') { const end = bot === 'shorts' ? .54 : .085, R = [[.96, .078 * b, .098 * b], [.86, .09 * b, .1 * b], [.7, .082 * b, .088 * b], [.54, .073, .078], [.36, .068, .073, 0, -.004], [.085, .06, .068]].filter(r => r[0] >= end); const q = R[R.length - 1]; R.push([end + .01, q[1] - .012, q[2] - .012]); s.tube(R.map(r => [r[0], r[1], r[2], cx(r[0]), r[4] || 0]), botC, w, 14, (x, y) => .82 + .18 * smooth(.05, .5, y)); }
+    if (bot !== 'skirt' && !l.dress) { const end = bot === 'shorts' ? .54 : .085, R = [[.96, .078 * b, .098 * b], [.86, .09 * b, .1 * b], [.7, .082 * b, .088 * b], [.54, .073, .078], [.36, .068, .073, 0, -.004], [.085, .06, .068]].filter(r => r[0] >= end); const q = R[R.length - 1]; R.push([end + .01, q[1] - .012, q[2] - .012]); s.tube(R.map(r => [r[0], r[1], r[2], cx(r[0]), r[4] || 0]), botC, w, 14, (x, y) => .82 + .18 * smooth(.05, .5, y)); }
     s.ball(cx(.05), .048, .042, .047, .05, .128, shoe, F, 12, 8, (x, y, z) => [x * (1 - .18 * smooth(.02, .12, z) - .12 * smooth(.02, .12, -z)), Math.max(-.03, y * (1 - .35 * smooth(0, .12, z))), z]); s.ball(cx(.05), .016, .042, .05, .018, .132, shoe === '#f4f1ea' ? '#d8d2c6' : '#efe9dc', F, 12, 6);
   }
   s.tube([[.86, .148 * b, .112 * b], [.93, .156 * b, .114 * b], [.985, .14 * b, .104 * b]], botC, () => [IX.hips], 16); s.ball(0, .87, 0, .14 * b, .06, .105 * b, botC, IX.hips);
-  if (bot === 'skirt') s.tube([[.98, .148 * b, .11 * b], [.9, .172 * b, .126 * b], [.7, .195 * b, .16 * b], [.48, .215 * b, .185 * b], [.42, .222 * b, .192 * b]], botC, (x, y) => [IX.hips, x > 0 ? IX.legL : IX.legR, (1 - smooth(.6, .95, y)) * smooth(0, .09, Math.abs(x)) * .85], 22, (x, y, z) => .86 + .14 * Math.sin(Math.atan2(z, x) * 11));
+  // an evening dress for the staff of the club: close at the hips, to just above the knee, with a sash
+  if (l.dress) { const legs = (x, y) => [IX.hips, x > 0 ? IX.legL : IX.legR, (1 - smooth(.62, .95, y)) * smooth(0, .09, Math.abs(x)) * .9]; s.tube([[.99, .15 * b, .113 * b], [.9, .176 * b, .13 * b], [.86, .184 * b, .142 * b], [.76, .186 * b, .152 * b], [.64, .18 * b, .156 * b], [.55, .182 * b, .16 * b]], botC, legs, 24, (x, y, z) => .9 + .1 * Math.sin(Math.atan2(z, x) * 9)); s.tube([[1.085, .148 * b, .115 * b], [1.12, .142 * b, .112 * b], [1.155, .143 * b, .114 * b]], '#e9c46a', body, 20); s.tube([[1.462, .06, .06], [1.47, .061, .061], [1.478, .06, .06]], '#e9c46a', body, 14); }
+  if (bot === 'skirt' && !l.dress) s.tube([[.98, .148 * b, .11 * b], [.9, .172 * b, .126 * b], [.7, .195 * b, .16 * b], [.48, .215 * b, .185 * b], [.42, .222 * b, .192 * b]], botC, (x, y) => [IX.hips, x > 0 ? IX.legL : IX.legR, (1 - smooth(.6, .95, y)) * smooth(0, .09, Math.abs(x)) * .85], 22, (x, y, z) => .86 + .14 * Math.sin(Math.atan2(z, x) * 11));
   // head
   const HY = 1.602, h = IX.head;
   s.ball(0, HY, .008, .083, .117, .1, skin, h, 22, 18, (x, y, z) => { const j = smooth(0, .11, -y); return [x * (1 - (fem ? .38 : .27) * j), y, z * (1 - .08 * j) + (y < -.03 && z > 0 ? .008 * j : 0) - (z < 0 ? .03 * j * z / -.1 * -1 : 0)]; });
@@ -100,6 +102,8 @@ function sculpt(l) {
 const Z = { hips: [0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], armL: [0, 0, .1], foreL: [-.15, 0, 0], handL: [0, 0, 0], armR: [0, 0, -.1], foreR: [-.15, 0, 0], handR: [0, 0, 0], legL: [0, 0, 0], shinL: [0, 0, 0], footL: [0, 0, 0], legR: [0, 0, 0], shinR: [0, 0, 0], footR: [0, 0, 0] };
 const SIT = { legL: [-1.5, 0, .08], legR: [-1.5, 0, -.08], shinL: [1.45, 0, 0], shinR: [1.45, 0, 0], armL: [-.5, 0, .12], armR: [-.5, 0, -.12], foreL: [-.75, .25, 0], foreR: [-.75, -.25, 0], chest: [-.04, 0, 0] };
 const sin = Math.sin, abs = Math.abs;
+/** The beat of the room, set by the club. Dancers and the band follow it. */
+export const BEAT = { b: 0, on: false, slow: false };
 const POSE = {
   idle: t => ({ chest: [.02 + sin(t * 1.6) * .012, 0, 0], head: [0, sin(t * .37) * .16, 0], armL: [sin(t * 1.6) * .02, 0, .09], armR: [sin(t * 1.6 + 1) * .02, 0, -.09] }),
   sit: t => ({ ...SIT, head: [0, sin(t * .4) * .18, 0] }),
@@ -130,6 +134,14 @@ const POSE = {
   wave: t => ({ armR: [-.2, 0, -2.45], foreR: [-.25, 0, -.35 + sin(t * 9) * .4], head: [0, 0, -.08] }),
   hug: t => ({ chest: [.16, 0, 0], head: [.1, .35, 0], armL: [-1.25, 0, .35], armR: [-1.05, 0, -.35], foreL: [-.75, 1, 0], foreR: [-.75, -1, 0] }),
   dance: t => { const b = t * 7; return { hips: [0, sin(b / 2) * .3, sin(b) * .08], chest: [0, -sin(b / 2) * .35, 0], head: [abs(sin(b)) * .1, 0, sin(b / 2) * .1], armL: [-1.1 + sin(b) * .4, 0, .5], armR: [-1.1 - sin(b) * .4, 0, -.5], foreL: [-1.3, 0, 0], foreR: [-1.3, 0, 0], legL: [-.25 * abs(sin(b / 2)), 0, .1], shinL: [.5 * abs(sin(b / 2)), 0, 0], legR: [-.25 * abs(sin(b / 2 + 1.57)), 0, -.1], shinR: [.5 * abs(sin(b / 2 + 1.57)), 0, 0] }; },
+  groove: () => { const b = BEAT.b * Math.PI * (BEAT.slow ? .5 : 1), s = sin(b), d = abs(sin(b)); return { hips: [0, s * .28, s * .07], chest: [.02, -s * .3, 0], head: [d * .1, 0, s * .06], armL: [-.7 + s * .45, 0, .4], armR: [-.7 - s * .45, 0, -.4], foreL: [-1.35, 0, 0], foreR: [-1.35, 0, 0], legL: [-.3 * Math.max(0, s), 0, .09], shinL: [.6 * Math.max(0, s), 0, 0], legR: [-.3 * Math.max(0, -s), 0, -.09], shinR: [.6 * Math.max(0, -s), 0, 0] }; },
+  handsup: () => { if (BEAT.slow) return POSE.groove(); const b = BEAT.b * Math.PI, s = sin(b), d = abs(sin(b)); return { chest: [-.06, s * .15, s * .08], head: [-.12, 0, 0], armL: [-2.75, 0, .35 + s * .15], armR: [-2.75, 0, -.35 + s * .15], foreL: [-.25, 0, 0], foreR: [-.25, 0, 0], legL: [-.16 * d, 0, .1], shinL: [.32 * d, 0, 0], legR: [-.16 * d, 0, -.1], shinR: [.32 * d, 0, 0] }; },
+  spin: () => ({ head: [0, .3, 0], armL: [-1.1, .5, .3], foreL: [-1.2, .6, 0], armR: [-2.7, 0, -.1], foreR: [-.3, 0, 0], legL: [-.1, 0, .03], shinL: [.35, 0, 0], legR: [0, 0, -.03] }),
+  slow: () => { const s = sin(BEAT.b * Math.PI / 2); return { hips: [0, 0, s * .06], chest: [.05, 0, -s * .04], head: [.05, .35, .1], armL: [-1.15, 0, .3], foreL: [-.7, .7, 0], armR: [-1.05, 0, -.3], foreR: [-.75, -.75, 0], legL: [0, 0, .05 + s * .05], legR: [0, 0, -.05 + s * .05] }; },
+  guitar: () => { const s = BEAT.on ? sin(BEAT.b * Math.PI * 2) : 0, n = BEAT.on ? sin(BEAT.b * Math.PI) : 0; return { hips: [0, n * .1, 0], chest: [.05, n * .1, 0], head: [.14 + abs(n) * .1, .25, 0], armL: [-.75, 0, .75], foreL: [-1.15, -.2, 0], armR: [-.35, 0, -.22], foreR: [-1.35 + s * .22, -.75, 0], legL: [-.08, 0, .14], legR: [.06, 0, -.14] }; },
+  keys: () => { const s = BEAT.on ? sin(BEAT.b * Math.PI * 2) : 0, n = BEAT.on ? sin(BEAT.b * Math.PI) : 0; return { chest: [.12, n * .08, 0], head: [.22 + abs(n) * .08, n * .1, 0], armL: [-.62 + s * .06, 0, .16], armR: [-.62 - s * .06, 0, -.16], foreL: [-.95 - s * .07, .12, 0], foreR: [-.95 + s * .07, -.12, 0] }; },
+  sitdrum: () => { const a = BEAT.on ? Math.max(0, sin(BEAT.b * Math.PI * 2)) : 0, c = BEAT.on ? Math.max(0, sin(BEAT.b * Math.PI)) : 0; return { ...SIT, chest: [.1, 0, 0], head: [.12 + c * .1, sin(BEAT.b * .4) * .2, 0], armL: [-.75 - c * .4, .2, .2], foreL: [-1.2 + c * .4, .3, 0], armR: [-.95 - a * .3, -.2, -.3], foreR: [-1.05 + a * .4, -.2, 0] }; },
+  tray: t => ({ head: [0, sin(t * .5) * .2, 0], armL: [-.35, 0, .16], foreL: [-1.75, -.35, 0], armR: [0, 0, -.1], hips: [0, 0, .03] }),
   stretch: t => { const k = sin(t * .8); return { chest: [0, 0, k * .28], armL: [0, 0, k < 0 ? 2.7 : .15], armR: [0, 0, k > 0 ? -2.7 : -.15], foreL: [-.3, 0, 0], foreR: [-.3, 0, 0], legL: [0, 0, .16], legR: [0, 0, -.16] }; },
   exercise: t => { const k = sin(t * .9), j = sin(t * .45); return { legL: [-.45, 0, .2], shinL: [.7, 0, 0], legR: [-.3, 0, -.2], shinR: [.6, 0, 0], chest: [0, j * .5, 0], armL: [-1.1 - k * .3, .4 * j, .5], armR: [-1.1 + k * .3, .4 * j, -.5], foreL: [-.6, 0, 0], foreR: [-.6, 0, 0] }; },
   talk: t => ({ head: [sin(t * 2.1) * .05, 0, 0], armR: [-.3 + sin(t * 2.3) * .12, 0, -.12], foreR: [-1.1 + sin(t * 3.1) * .25, -.2, 0], armL: [0, 0, .1] }),
@@ -170,9 +182,9 @@ export class Person {
     const sitting = act === 'sit' || act === 'eat' || act === 'type' || act === 'ride' || act?.startsWith('sit');
     if (v > .15) {
       const run = smooth(2.2, 4.4, v), stride = 1.35 + run * 1.15; this.phase += v / this.look.height * dt / stride * Math.PI * 2; const a = this.phase, S = sin(a), C = Math.cos(a), amp = (.46 + run * .28) * smooth(.1, 1.1, v), knee = s => Math.max(0, s) * (.95 + run * .75) + .1 + run * .2;
-      const hold = act === 'carry' || act === 'drink' || act === 'push', hand = act === 'handsL' ? 'L' : act === 'handsR' ? 'R' : null;
+      const hold = act === 'carry' || act === 'drink' || act === 'push', tray = act === 'tray', hand = act === 'handsL' ? 'L' : act === 'handsR' ? 'R' : null;
       P = { hips: [run * .1, S * -.07, C * .025], chest: [.03 + run * .1, S * .16, 0], head: [-run * .1, -S * .08, 0], legL: [-S * amp - run * .12, 0, 0], legR: [S * amp - run * .12, 0, 0], shinL: [knee(C), 0, 0], shinR: [knee(-C), 0, 0], footL: [S * .22 - .05, 0, 0], footR: [-S * .22 - .05, 0, 0], armL: [S * amp * .85, 0, .1], armR: [-S * amp * .85, 0, -.1], foreL: [-.25 - run * 1.15, 0, 0], foreR: [-.25 - run * 1.15, 0, 0] };
-      if (hold) { P.armL = [-.45, 0, .12]; P.foreL = [-1.05, .2, 0]; P.armR = [-.45, 0, -.12]; P.foreR = [-1.05, -.2, 0]; } if (hand) { P['arm' + hand] = [-.12, 0, hand === 'L' ? .34 : -.34]; P['fore' + hand] = [-.2, 0, 0]; } y = abs(C) * (.022 + run * .05) - .03 - run * .03; k = 1 - Math.exp(-dt * 22);
+      if (hold) { P.armL = [-.45, 0, .12]; P.foreL = [-1.05, .2, 0]; P.armR = [-.45, 0, -.12]; P.foreR = [-1.05, -.2, 0]; } if (tray) { P.armL = [-.35, 0, .16]; P.foreL = [-1.75, -.35, 0]; } if (hand) { P['arm' + hand] = [-.12, 0, hand === 'L' ? .34 : -.34]; P['fore' + hand] = [-.2, 0, 0]; } y = abs(C) * (.022 + run * .05) - .03 - run * .03; k = 1 - Math.exp(-dt * 22);
     } else { P = (POSE[act] || POSE.idle)(t); y = DROP[act] || 0; if (sitting) y = seat / this.look.height - .85; }
     for (const n in Z) { const r = P[n] || Z[n], q = b[n].rotation; q.x += (r[0] - q.x) * k; q.y += (r[1] - q.y) * k; q.z += (r[2] - q.z) * k; }
     const hp = b.hips.position; hp.y += (.95 + y - hp.y) * k;

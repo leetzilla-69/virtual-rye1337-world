@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0, 27 December 2026: the Neon Tide
+
+- A nightclub next to Bay Lanes. The Tide Lines play live: singer, guitar, keyboard and drums, moving with the beat of a set that is the same for everybody.
+- A floor of light, a wall of light, beams and a mirror ball follow the beat in soft waves; there is no strobe.
+- Dance alone, or ask somebody: press Step, Spin or Hands up on the beat. The same move together counts for both. The last song of the set is slow, for two.
+- Waitresses in evening dresses walk between the tables; Mira serves yours, with a night menu without alcohol. Bar, sofas and high tables.
+- Busy at night, a quiet rehearsal by day. It never closes.
+- New: `src/club.js`, `src/clubsim.js`, `src/clubwear.js`, `tests/club.mjs`, `tests/clubsim.test.mjs`.
+
 ## 0.16.1, 27 December 2026: updates arrive
 
 - A browser that opened the game in the minute of a release could stay on the old version, because it kept the old page under the new address. The page is now checked before it is opened.

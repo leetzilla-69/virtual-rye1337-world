@@ -1,10 +1,14 @@
 // The rules of eating out: menus, prices, the way of the waiter through the room, and what happens when. No drawing here.
-import { RECIPES, hash } from './logic.js';
+import { RECIPES as KITCHEN, hash } from './logic.js';
+import { BAR, CARD } from './clubsim.js';
+
+/** Everything that can be ordered at a table. */
+export const RECIPES = { ...KITCHEN, ...BAR };
 
 /** Rooms where somebody comes to your table. */
-export const SERVES = { restaurant: 1, cafeshop: 1, breakfast: 1 };
+export const SERVES = { restaurant: 1, cafeshop: 1, breakfast: 1, club: 1 };
 /** Pieces you can eat at: how far from the middle a plate stands, and how high the top is. */
-export const TABLES = { dinner: { r: .3, y: .778, line: 1 }, tableset: { r: .27, y: .757 }, table2: { r: .19, y: .747 } };
+export const TABLES = { dinner: { r: .3, y: .778, line: 1 }, tableset: { r: .27, y: .757 }, table2: { r: .19, y: .747 }, high: { r: .15, y: 1.072, line: 1 } };
 const KITCHENS = [
   { name: 'Kampung cooking', starters: ['soup', 'roti'], mains: ['nasilemak', 'ayam', 'curry', 'dhal'], sweets: ['cendol', 'pie'], drinks: ['tehtarik', 'smoothie', 'teao'] },
   { name: 'Harbour grill', starters: ['soup', 'fries'], mains: ['bass', 'burger', 'prawnmee'], sweets: ['pie', 'pancakes'], drinks: ['smoothie', 'coffee', 'teao'] },
@@ -13,7 +17,7 @@ const KITCHENS = [
 ];
 const CAFE = { name: 'All day at the table', starters: ['toast', 'sandwich', 'popcorn'], mains: ['pancakes', 'omelette', 'nasilemak'], sweets: ['pie', 'cendol'], drinks: ['coffee', 'tehtarik', 'teao', 'smoothie'] };
 /** Each house keeps its own menu. */
-export const menu = (type, seed) => type === 'restaurant' ? KITCHENS[Math.floor(hash(seed * 13 + 5) * KITCHENS.length)] : CAFE;
+export const menu = (type, seed) => type === 'restaurant' ? KITCHENS[Math.floor(hash(seed * 13 + 5) * KITCHENS.length)] : type === 'club' ? CARD : CAFE;
 export const PARTS = [['starters', 'To start'], ['mains', 'Mains'], ['sweets', 'Something sweet'], ['drinks', 'To drink']];
 export const isDrink = id => !!RECIPES[id]?.drink || id === 'tehtarik';
 export const price = id => { const r = RECIPES[id]; return isDrink(id) ? 3 + Math.round((r.food + r.joy) / 12) : 4 + Math.round(r.food * .17 + r.joy * .12); };
@@ -25,6 +29,8 @@ export function courses(m, picks) { const at = id => m.starters.includes(id) ? 0
 export const okList = L => Array.isArray(L) && L.length <= MAX && L.every(id => typeof id === 'string' && Object.hasOwn(RECIPES, id));
 
 // ---------- through the room ----------
+/** The same room for somebody with a tray: the dance floor is not a way. */
+export function around(k) { if (!k.dance) return k; if (k.tray) return k.tray; const { a, nx, nz, st } = k.map, D = k.dance, side = Math.abs(Math.sin(D.ry)) > .5, hx = (side ? D.d : D.w) / 2, hz = (side ? D.w : D.d) / 2, b = a.slice(); for (let c = 0; c < nx * nz; c++) if (Math.abs(k.r.x0 + (c % nx + .5) * st - D.x) < hx && Math.abs(k.r.z0 + ((c / nx | 0) + .5) * st - D.z) < hz) b[c] = 0; return k.tray = { r: k.r, map: { ...k.map, a: b } }; }
 /** The cell nearest to a point that can be walked to from the door. map comes from the furnishing: a[j * nx + i] === 2 is free. */
 export function cell(k, x, z) { const { a, nx, nz, st } = k.map, X = k.r.x0, Z = k.r.z0; let b = -1, d = 1e9; for (let c = 0; c < nx * nz; c++) if (a[c] === 2) { const u = X + (c % nx + .5) * st - x, v = Z + ((c / nx | 0) + .5) * st - z, q = u * u + v * v; if (q < d) { d = q; b = c; } } return b; }
 /** The shortest way between two points around the furniture, with the corners only. */

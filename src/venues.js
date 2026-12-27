@@ -6,7 +6,7 @@ export const SITES = [
   ['chef', 'Marina Kitchen', 460, 14, 'job', '#a8432f'], ['teacher', 'Rosewood School', -330, -525, 'job', '#3f6b8a'], ['mechanic', 'Pit Stop Motors', -640, -325, 'job', '#4a4f55'], ['dealer', 'Harbour Motors', 350, -123, 'dealer', '#e4573d'], ['lanes', 'Bay Lanes', 760, -723, 'bowl', '#6a3a78'], ['chess', 'Park Chess Club', 610, -423, 'chess', '#23323a'],
   ['flat', 'Marina flat', 262, 14, 'own', '#2c6e4f'], ['house', 'Rosewood house', -254, -425, 'own', '#2c6e4f'], ['loft', 'Central loft', 660, -323, 'own', '#2c6e4f'], ['cabin', 'Greenfield farmhouse', -5, -872, 'own', '#2c6e4f'],
   ['wash', 'Shine Car Wash', 860, -223, 'own', '#1f7f8c'], ['truck', 'Satay truck', 455, -223, 'own', '#b8653f'], ['garage', 'Ironworks Garage', -510, -225, 'own', '#3c4a50'], ['hotel', 'Hotel Aurelia', 390, 14, 'own', '#8a6a2c'],
-  ['cinema', 'Star Cinema', 658, -719, 'venue', '#7a2f3c'], ['karaoke', 'Echo Karaoke', 713, -702, 'venue', '#6a3a78'], ['pocket', 'Corner Pocket', 680, -719, 'venue', '#2c6e4f'], ['arcade', 'Pixel Pier Arcade', 702, -719, 'venue', '#1f5c86'],
+  ['cinema', 'Star Cinema', 658, -719, 'venue', '#7a2f3c'], ['karaoke', 'Echo Karaoke', 713, -702, 'venue', '#6a3a78'], ['pocket', 'Corner Pocket', 680, -719, 'venue', '#2c6e4f'], ['arcade', 'Pixel Pier Arcade', 702, -719, 'venue', '#1f5c86'], ['club', 'Neon Tide', 780, -719, 'venue', '#b0307a'],
 ];
 export const STOPS = { 'Casuarina Road': [20, 5.3], 'Church and Temple': [180, 6], 'City Hall': [580, -118], 'City Park': [600, -302], Stadium: [980, -518], 'Ferry terminal': [930, 6], Ironworks: [-560, -218], Rosewood: [-260, -418], Airport: [-900, -602], Greenfield: [-160, -918] };
 /** Where the door goes: the middle of the closest wall that faces the street. */

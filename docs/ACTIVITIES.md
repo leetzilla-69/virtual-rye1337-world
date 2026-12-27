@@ -48,7 +48,7 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 |---|---|---|
 | Arcade | Partial (0.13) | Every machine runs two games; no races side by side yet |
 | Bowling alley, cinema, karaoke | Works (0.13) | Bay Lanes, Star Cinema, Echo Karaoke |
-| Nightclub, live music, comedy | Missing | |
+| Nightclub, live music | Works (0.17) | The Neon Tide: a live band, beat dancing alone and for two, a slow song, table service, waitresses | Comedy night is still missing |
 | Amusement park, go-karts, VR centre, escape rooms, mini golf | Missing | |
 | Sports centre | Missing | The stadium can be visited, not played in |
 | Museum, gallery | Missing | |
@@ -104,7 +104,7 @@ Each step is finished, tested with two players and put online before the next on
 
 1. **Buildings.** Done in 0.12.0.
 2. **Shared activities.** Done in 0.13.0. One system: walk to a table, start, a friend joins, everybody nearby sees the same game.
-3. **Entertainment.** Pool, darts, bowling, arcade, cinema and karaoke are done in 0.13.0. Restaurants with table service are done in 0.15.0. Next: nightclub and live music, mini golf, go-karts, amusement park.
+3. **Entertainment.** Pool, darts, bowling, arcade, cinema and karaoke are done in 0.13.0. Restaurants with table service are done in 0.15.0. Nightclub and live music are done in 0.17.0. Next: mini golf, go-karts, amusement park.
 4. **Home.** Photo wall, gifts, sitting close, two cooks, decorating other homes, souvenirs on a shelf.
 5. **Sea.** Volleyball, sandcastles, picnic, parasailing, banana boat, windsurfing, water taxi, yacht cabin.
 6. **Countryside.** Trails, camping and stars, horses, bicycles, zipline, climbing, cave, lake, wildlife, fruit.

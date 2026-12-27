@@ -2,12 +2,15 @@
 // Everybody tells the others only about their own place: what was ordered, since when, and how much is eaten. Both browsers work out the waiter from that.
 import * as THREE from 'three';
 import * as T from './tablesim.js';
-import { RECIPES, defaultLook, hash } from './logic.js';
-import { dishMesh } from './home.js';
+import { defaultLook, hash } from './logic.js';
+import { dishMesh as kitchenMesh } from './home.js';
+import { BAR } from './clubsim.js';
+import { GLAM, WAITRESS, barMesh } from './clubwear.js';
 import { Builder } from './build.js';
 import { Person } from './people.js';
 import { el } from './ui.js';
 
+const RECIPES = T.RECIPES, dishMesh = id => BAR[id] ? barMesh(id) : kitchenMesh(id);
 const NAMES = ['Aida', 'Marco', 'Selvi', 'Jun', 'Nadia', 'Hakim', 'Mei', 'Arun'], num = Number.isFinite, clean = (t, n) => String(t || '').slice(0, n), and = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L.at(-1) : L[0] || '', low = s => s[0].toLowerCase() + s.slice(1);
 const P = t => el('p', { text: t }), btn = (t, f, c = 'go') => el('button', { className: c, text: t, on: f });
 
@@ -40,7 +43,7 @@ export class Tables {
   }
   more(rest = []) { const m = this.me, near = [...this.net.others.entries()].filter(([p]) => this.them.get(p)?.key !== m.key).map(([, o]) => o); this.ui.sheet(m.name0, [P(this.words()), ...rest.map(q => btn(q.label, () => { this.ui.close(); q.act(); })), btn(m.cd ? 'Blow out the candle' : 'Light the candle', () => { this.ui.close(); m.cd = !m.cd; for (const q of this.company()) q.cd = m.cd; this.sfx.tap(); this.tell(m.cd ? 'lit' : 'out'); }, 'alt'), ...near.map(o => btn(`Ask ${o.name} to come and eat`, () => this.invite(o), 'alt')), this.owed() && !rest.some(q => /bill/.test(q.label)) ? btn(`Ask for the bill, A$${this.owed()}`, () => { this.ui.close(); this.ask(); }, 'alt') : null]); }
   words() { const m = this.me, w = this.company().map(q => q.name); return `${w.length ? `You sit with ${and(w)}. ` : ''}${m.st === 'wait' ? `${this.who()} is on it.` : m.st === 'here' ? 'Your food is on the table.' : 'Take your time.'}`; }
-  who() { return NAMES[Math.floor(hash((this.me?.seed || 0) + 41) * NAMES.length)]; }
+  who() { if (this.me?.type === 'club') return WAITRESS[0]; return NAMES[Math.floor(hash((this.me?.seed || 0) + 41) * NAMES.length)]; }
   invite(o) { const m = this.me; this.ui.close(); this.net.emit('act', { k: 'tab', v: 'inv', to: o.peer, x: Math.round(m.x), z: Math.round(m.z), pl: clean(m.name0, 40) }); this.ui.toast(`Asked ${o.name} to come to ${m.name0}.`); }
   menu() {
     const m = this.me, card = T.menu(m.type, m.seed), picks = [], { ui } = this, draw = () => { const sum = T.total(picks), poor = sum + this.owed() > this.g.p.money; ui.sheet(m.name0, [P(`${card.name}. ${this.who()} will come to your table.`), ...T.PARTS.flatMap(([k, t]) => [el('h3', { text: t }), ...card[k].map(id => ui.row('#' + RECIPES[id].color.toString(16).padStart(6, '0'), RECIPES[id].name, picks.includes(id) ? 'On your order' : '', el('b', { text: picks.includes(id) ? '✓' : 'A$' + T.price(id) }), () => { if (picks.includes(id)) picks.splice(picks.indexOf(id), 1); else { if (T.isDrink(id)) { const d = picks.findIndex(T.isDrink); if (d >= 0) picks.splice(d, 1); } if (picks.length >= T.MAX) return ui.toast('Four things are enough for one person.'); picks.push(id); } this.sfx.tap(); draw(); }))]), picks.length ? btn(poor ? `A$${sum}. You do not have enough money` : `Order, A$${sum}`, () => { if (poor) return this.sfx.bad(); ui.close(); this.order(picks); }) : P('Up to four things. You pay at the end.')]); }; draw();
@@ -51,7 +54,7 @@ export class Tables {
   /** The ways between the waiter's place, the kitchen and a table. */
   path(key) {
     const q = this.room(); if (!q || !key.startsWith(q.id + '/')) return null; const id = key; if (this.wayRoom !== q.k) { this.ways.clear(); this.wayRoom = q.k; } if (this.ways.has(id)) return this.ways.get(id); const { k, r } = q, it = k.items[+this.cut(key)[3]]; if (!it) return null;
-    const cook = k.spots.find(s => s.stand && /range|stove/.test(s.item || '')) || k.spots.find(s => s.stand && /bar|counter/.test(s.item || '')) || k.spots.find(s => s.stand && s.item), g = k.spots.find(s => s.role === 'Waiter' && !s.item), kit = cook ? [cook.x, cook.z] : [r.x0 + .8, r.z0 + .8], home = g ? [g.x, g.z] : [(kit[0] + (r.x0 + r.x1) / 2) / 2, (kit[1] + (r.z0 + r.z1) / 2) / 2], t = [it.x, it.z], w = { ht: T.way(k, home, t), tk: T.way(k, t, kit), kt: T.way(k, kit, t), hk: T.way(k, home, kit), th: T.way(k, t, home), home }; const ok = w.ht && w.tk && w.kt && w.hk && w.th; this.ways.set(id, ok ? w : null); return ok ? w : null;
+    const cook = k.spots.find(s => s.stand && /range|stove/.test(s.item || '')) || k.spots.find(s => s.stand && /bar|counter/.test(s.item || '')) || k.spots.find(s => s.stand && s.item), g = k.spots.find(s => s.role === 'Waiter' && !s.item), kit = cook ? [cook.x, cook.z] : [r.x0 + .8, r.z0 + .8], home = g ? [g.x, g.z] : [(kit[0] + (r.x0 + r.x1) / 2) / 2, (kit[1] + (r.z0 + r.z1) / 2) / 2], t = [it.x, it.z], w = { ht: T.way(T.around(k), home, t), tk: T.way(T.around(k), t, kit), kt: T.way(T.around(k), kit, t), hk: T.way(T.around(k), home, kit), th: T.way(T.around(k), t, home), home }; const ok = w.ht && w.tk && w.kt && w.hk && w.th; this.ways.set(id, ok ? w : null); return ok ? w : null;
   }
   speed() { return this.g.quick ? 12 : 1; }
   time() { return performance.now() / 1000 * this.speed(); }
@@ -63,7 +66,7 @@ export class Tables {
     this.staff(dt); this.draw();
   }
   staff(dt) {
-    const q = this.room(); if (!q) { if (this.man) this.man.root.visible = false; return; } const m = this.man ||= this.hire(), seed = q.h.s.n + q.r.i * 3; if (this.manOf !== q.id) { this.manOf = q.id; const n = hash(seed + 41); m.dress({ ...defaultLook(), body: [0, 1, 1, 0, 1, 1, 0, 1][0 | n * 8] ? 0 : 1, hair: 1 + (0 | n * 97) % 4, skin: 1 + (0 | n * 53) % 3, top: 1, topColor: 0 }); m.at = null; } m.root.visible = true;
+    const q = this.room(); if (!q) { if (this.man) this.man.root.visible = false; return; } const m = this.man ||= this.hire(), seed = q.h.s.n + q.r.i * 3; if (this.manOf !== q.id) { this.manOf = q.id; const n = hash(seed + 41); m.dress(q.r.type === 'club' ? GLAM[0] : { ...defaultLook(), body: [0, 1, 1, 0, 1, 1, 0, 1][0 | n * 8] ? 0 : 1, hair: 1 + (0 | n * 97) % 4, skin: 1 + (0 | n * 53) % 3, top: 1, topColor: 0 }); m.at = null; } m.root.visible = true;
     let d = null, w = null; for (const p of this.all()) if (p.v && p.key.startsWith(q.id + '/')) { const u = this.path(p.key), s = u && T.now(p.v.kind, u, this.time() - p.v.t0); if (s && s.st !== 'idle' && (!d || p.v.t0 < d.t0)) { d = { ...s, t0: p.v.t0, p }; w = u; } }
     if (!w) { const it = q.k.items.findIndex(i => T.TABLES[i.name]); w = it >= 0 ? this.path(`${q.id}/${it}`) : null; } let x, z, r, v = 0, act = 'idle'; if (!w) { m.root.visible = false; return; }
     if (!d) { [x, z] = w.ht[0]; r = Math.atan2(this.pos.x - q.h.x0 - x, this.pos.z - q.h.z0 - z); } else if (d.way) { [x, z, r] = T.along(d.way, d.u); v = 1.3; if (d.st === 'bring') act = 'carry'; } else { const e = d.st === 'cook' ? w.tk.at(-1) : w.ht.at(-1); [x, z] = e; r = d.st === 'cook' ? r ?? m.root.rotation.y : Math.atan2(d.p.x - q.h.x0 - x, d.p.z - q.h.z0 - z); act = d.st === 'cook' ? 'stir' : d.st === 'take' || d.st === 'bill' ? 'phone' : 'reach'; }
