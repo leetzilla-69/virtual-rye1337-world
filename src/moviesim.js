@@ -16,7 +16,6 @@ export const CATALOGUE = [
 ].map(([n, year, min, about, item, file, sub]) => ({ n, year, min, about, src: { t: 'video', u: `https://archive.org/download/${item}/${file}`, n, ...(sub ? { s: `https://archive.org/download/${item}/${sub}` } : {}) } }));
 /** Services that never play inside another page. They are opened next to the game, each person with their own account. */
 export const SERVICES = [['Netflix', 'https://www.netflix.com/'], ['Disney+', 'https://www.disneyplus.com/'], ['Prime Video', 'https://www.primevideo.com/'], ['Apple TV', 'https://tv.apple.com/'], ['Viu', 'https://www.viu.com/'], ['MUBI', 'https://mubi.com/']];
-const UNLICENSED = /netmirror|net-?mirror|(^|\.)net(11|22|27)\.cc$/;
 
 const nameOf = u => { try { return decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || u.hostname).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[._+]+/g, ' ').trim().slice(0, 80) || u.hostname; } catch { return u.hostname; } };
 /** Turns what somebody pasted into a source, or says why not. here: our own address, for test files. */
