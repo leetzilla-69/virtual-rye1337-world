@@ -186,12 +186,12 @@ function dressUp(outfit) {
 let makeYaw = 0;
 
 // ---------- quality ----------
-function size() { const w = innerWidth, h = innerHeight, q = g.quality; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, { low: 1, medium: 1.5, high: 2 }[q])); renderer.setSize(w, h, false); composer?.setPixelRatio(renderer.getPixelRatio()); composer?.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function size() { const w = innerWidth, h = innerHeight, q = g.quality; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, { low: 1, medium: 1.5, high: 2 }[q]) * (g.sharp ?? 1)); renderer.setSize(w, h, false); composer?.setPixelRatio(renderer.getPixelRatio()); composer?.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 g.setQuality = q => { g.quality = q; if (g.crowd) g.crowd.max = { low: 8, medium: 13, high: 20 }[q]; const s = { low: 0, medium: 1024, high: 2048 }[q], sun = env.sun; sun.castShadow = !!s; if (s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; } ctx.grass.visible = q !== 'low'; ctx.grass.count = Math.min(ctx.grass.count, q === 'high' ? 9000 : 5000);
   if (q === 'high' && !composer) { composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .22, .5, .95); composer.addPass(bloom); composer.addPass(new OutputPass()); } size(); };
 g.gps = () => { const w = g.way; if (!w) return null; if (g.gpsK === w && g.gpsP && Math.hypot(g.gpsP[0] - pos.x, g.gpsP[1] - pos.z) < 40) return g.gpsL; const sea = z => z > 60; if (sea(pos.z)) { g.gpsK = w; g.gpsP = [pos.x, pos.z]; return g.gpsL = [[pos.x, pos.z], [w.x, w.z]]; } if (sea(w.z)) { g.gpsK = w; g.gpsP = [pos.x, pos.z]; return g.gpsL = [...guide(pos.x, pos.z, 205, 40), [205, 120], [w.x, w.z]]; } g.gpsK = w; g.gpsP = [pos.x, pos.z]; return g.gpsL = guide(pos.x, pos.z, w.x, w.z); };
 g.applySettings = () => { streets.level({ low: 0, medium: 1, high: 2 }[g.quality] ?? 1); const s = g.p.settings; audio.mute(!s.sound); g.setQuality(s.quality === 'auto' ? (g.autoQ ||= touch ? 'medium' : 'high') : s.quality); };
-addEventListener('resize', size);
+addEventListener('resize', size); g.resize = size;
 
 // ---------- input ----------
 let yaw = 2.4, pitch = .22, zoom = 1, run = false; const keys = new Set(), stick = { id: null, x: 0, y: 0 }, look = { id: null, x: 0, y: 0 };

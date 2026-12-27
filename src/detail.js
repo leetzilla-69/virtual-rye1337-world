@@ -5,7 +5,7 @@ import { makePlan, SIGNS, SQUARES, STREETS } from './streetplan.js';
 import { canvasTex, crown as cards, leaves } from './build.js';
 import * as C from './citydata.js';
 
-export const RANGE = { high: [44, 150, 560], medium: [34, 105, 380], low: [22, 62, 230] }; // near, middle, far edge in metres
+export const RANGE = { high: [38, 135, 520], medium: [34, 105, 380], low: [22, 62, 230] }; // near, middle, far edge in metres
 const CELL = 32, TALL = 14, U = { night: { value: 0 }, head: { value: new THREE.Vector3(0, -999, 0) }, clear: { value: 0 } };
 
 // ---------- shapes: vertex colours, and one number per vertex for the finish (0 dull, 1 metal, 2 glows at night) ----------
@@ -37,7 +37,7 @@ const TREAD = [0xb84a3a, 0xf2c14e, 0xffffff, 0xd98aa8, 0x8a6fc0];
 
 /** kind: [group, casts a shadow, near shape, middle shape or null, far shape or null] */
 function kinds() {
-  const leg = (s, x, z, h, c = DK) => s.box(c, x, 0, z, .05, h, .05), unit = S(s => s.box(W, 0, 0, 0, 1, 1, 1)), frame = (s, t, d, n) => { for (const q of [-1, 1]) { n ? s.rb(W, q * (.5 + t / 2 - .02), -.02, d / 2, t, 1.04, d, { r: .014 }) : s.quad(W, q * (.5 + t / 2 - .02), .5, d, t, 1.04); } n ? s.rb(W, 0, .98, d / 2, 1 + t * 1.6, t, d, { r: .014 }) : s.quad(W, 0, .98 + t / 2, d, 1 + t * 1.6, t); }, SH = [[0, .36, 0, .4], [.26, .26, .16, .28], [-.26, .28, -.12, .3]], HG = [[-.24, .4, 0, .36], [.24, .42, 0, .36], [0, .3, 0, .36]], PT = [[0, .76, 0, .28]], PL = [[0, .84, 0, .34]], BD = [[-.62, .68, 0, .26], [-.2, .7, .02, .26], [.24, .68, -.02, .26], [.64, .7, 0, .26]];
+  const leg = (s, x, z, h, c = DK) => s.box(c, x, 0, z, .05, h, .05), unit = S(s => s.box(W, 0, 0, 0, 1, 1, 1)), frame = (s, t, d, n) => { for (const q of [-1, 1]) { n ? s.box(W, q * (.5 + t / 2 - .02), -.02, d / 2, t, 1.04, d) : s.quad(W, q * (.5 + t / 2 - .02), .5, d, t, 1.04); } n ? s.box(W, 0, .98, d / 2, 1 + t * 1.6, t, d) : s.quad(W, 0, .98 + t / 2, d, 1 + t * 1.6, t); }, SH = [[0, .36, 0, .4], [.26, .26, .16, .28], [-.26, .28, -.12, .3]], HG = [[-.24, .4, 0, .36], [.24, .42, 0, .36], [0, .3, 0, .36]], PT = [[0, .76, 0, .28]], PL = [[0, .84, 0, .34]], BD = [[-.62, .68, 0, .26], [-.2, .7, .02, .26], [.24, .68, -.02, .26], [.64, .7, 0, .26]];
   const K = {
     strip: ['m', 0, unit, unit, unit], fin: ['m', 0, unit, unit, unit],
     win: ['m', 0, S(s => { for (const q of [-1, 1]) s.box(W, q * .525, -.02, .045, .09, 1.04, .09); s.box(W, 0, .98, .045, 1.14, .09, .09); s.rb(W, 0, -.09, .1, 1.22, .08, .24, { r: .02 }); s.box(0xd8d8d4, 0, .01, .015, .035, .97, .05); s.box(0xd8d8d4, 0, .6, .015, 1, .03, .05); }), S(s => { frame(s, .09, .09, 0); s.box(W, 0, -.08, .1, 1.2, .07, .2); }), null],
@@ -52,7 +52,7 @@ function kinds() {
     awning: ['m', 1, S(s => { const n = 12; for (let i = 0; i < n; i++) { const c = i % 2 ? 0xf4f0e6 : 0xa8a8a8, x = -.5 + (i + .5) / n; s.box(c, x, -.19, .56, 1 / n + .001, .03, 1.18, { rx: .34 }); s.box(c, x, -.52, 1.1, 1 / n + .001, .16, .015); } for (const q of [-.49, .49]) s.box(DK, q, -.4, .55, .012, .03, 1.1, { f: 1 }); }), S(s => { for (let i = 0; i < 6; i++) s.box(i % 2 ? 0xe8e4da : 0xb4b4b4, -.5 + (i + .5) / 6, -.19, .56, 1 / 6, .03, 1.18, { rx: .34 }); s.quad(0xcfcfcf, 0, -.44, 1.1, 1, .15); }), null],
     awnS: ['m', 0, S(s => { for (let i = 0; i < 8; i++) s.box(i % 2 ? 0xf0ece2 : 0xb0b0b0, -.5 + (i + .5) / 8, 0, .32, .1251, .025, .7, { rx: .55 }); }), S(s => s.box(W, 0, 0, .32, 1, .025, .7, { rx: .55 })), null],
     shopwin: ['m', 0, S(s => { frame(s, .06, .1, 1); s.rb(0x8a857c, 0, -.02, .06, 1.06, .16, .14, { r: .015 }); s.box(W, 0, .78, .03, 1, .025, .06); for (const x of [-.17, .17]) s.box(W, x, .1, .03, .018, .7, .06); s.quad(0x4a5f66, 0, .5, .012, .98, .55); s.box(0xd8b27a, -.3, .16, .02, .24, .2, .02).box(0xc98f92, 0, .16, .02, .2, .14, .02).box(0x7fa6a0, .3, .16, .02, .22, .24, .02); }), S(s => { frame(s, .06, .1, 0); s.box(0x8a857c, 0, -.02, .06, 1.06, .16, .1); for (const x of [-.17, .17]) s.quad(W, x, .45, .06, .02, .7); }), null],
-    shopdoor: ['m', 0, S(s => { frame(s, .06, .1, 1); for (const x of [-.24, .24]) { s.rb(W, x - .21, 0, .04, .035, .8, .06, { r: .008 }).rb(W, x + .21, 0, .04, .035, .8, .06, { r: .008 }).box(W, x, 0, .04, .42, .1, .05).box(W, x, .77, .04, .42, .03, .05); s.quad(0x38505a, x, .43, .02, .4, .66); s.cyl(ST, x + (x < 0 ? .14 : -.14), .32, .1, .008, .008, .26, 6, { f: 1 }); } s.box(0x6f6a60, 0, -.055, .5, .9, .02, .9); s.quad(0xf0dca8, 0, .89, .03, .94, .12, { f: 2 }); }), S(s => { frame(s, .06, .1, 0); for (const x of [-.45, -.03, .03, .45]) s.quad(W, x, .4, .05, .03, .8); }), null],
+    shopdoor: ['m', 0, S(s => { frame(s, .06, .1, 1); for (const x of [-.24, .24]) { s.box(W, x - .21, 0, .04, .035, .8, .06).box(W, x + .21, 0, .04, .035, .8, .06).box(W, x, 0, .04, .42, .1, .05).box(W, x, .77, .04, .42, .03, .05); s.quad(0x38505a, x, .43, .02, .4, .66); s.cyl(ST, x + (x < 0 ? .14 : -.14), .32, .1, .008, .008, .26, 6, { f: 1 }); } s.box(0x6f6a60, 0, -.055, .5, .9, .02, .9); s.quad(0xf0dca8, 0, .89, .03, .94, .12, { f: 2 }); }), S(s => { frame(s, .06, .1, 0); for (const x of [-.45, -.03, .03, .45]) s.quad(W, x, .4, .05, .03, .8); }), null],
     walllamp: ['m', 0, S(s => s.rb(DK, 0, 0, .04, .14, .26, .08).cyl(DK, 0, .12, .14, .02, .02, .2, 6, { rx: Q }).cyl(DK, 0, .2, .24, .1, .05, .08, 8).ball(0xffe2ae, 0, .16, .24, .07, 8, 6, 1, 2)), S(s => s.box(DK, 0, .1, .12, .1, .14, .22).quad(0xffe2ae, 0, .14, .24, .12, .1, { f: 2 })), null],
     pot: ['m', 1, S(s => { s.cyl(0x9a5a3c, 0, 0, 0, .17, .24, .42, 12); s.cyl(0xb0694a, 0, .4, 0, .26, .26, .05, 12); }), S(s => s.cyl(0x9a5a3c, 0, 0, 0, .17, .24, .42, 6)), null],
     bulkhead: ['m', 0, S(s => { s.rb(W, 0, 0, 0, 5, 2.7, 3.4, { r: .05 }); s.rb(0xb8b4aa, 0, 2.7, 0, 5.4, .16, 3.8); s.rb(0x55626a, -1.2, 0, 1.71, 1, 2.1, .06); for (let i = 0; i < 5; i++) s.box(0x6a7276, 1.2, .9 + i * .2, 1.72, 1.2, .1, .04); }), S(s => s.box(W, 0, 0, 0, 5, 2.7, 3.4).box(0xb8b4aa, 0, 2.7, 0, 5.4, .16, 3.8)), S(s => s.box(W, 0, 0, 0, 5, 2.8, 3.4))],
@@ -145,7 +145,7 @@ const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(
 
 export class Detail {
   constructor({ scene, sp, city, spots = [], skip = [] }) {
-    this.scene = scene; this.root = new THREE.Group(); this.root.name = 'detail'; this.root.visible = false; this.on = false; this.blocks = new Map(); this.meshes = new Map(); this.quality = 'high'; this.last = { p: new THREE.Vector3(1e9, 0, 0), d: new THREE.Vector3() }; this.dirty = true; this.waited = 0;
+    this.scene = scene; this.root = new THREE.Group(); this.root.name = 'detail'; this.root.visible = false; this.on = false; this.blocks = new Map(); this.meshes = new Map(); this.quality = 'high'; this.scale = 1; this.last = { p: new THREE.Vector3(1e9, 0, 0), d: new THREE.Vector3() }; this.dirty = true; this.waited = 0;
     // what stood in the city before: taken once, so that trees and cars that move later change nothing
     const drop = new Set(skip), solid = new Map(), use = new Map(), K = (x, z) => Math.floor(x / 8) * 1e4 + Math.floor(z / 8), put = (m, k, v) => m.has(k) ? m.get(k).push(v) : m.set(k, [v]);
     for (const s of sp.solids) if (!drop.has(s) && s.y0 < 3) for (let x = Math.floor((s.x0 - 1) / 8); x <= Math.floor((s.x1 + 1) / 8); x++) for (let z = Math.floor((s.z0 - 1) / 8); z <= Math.floor((s.z1 + 1) / 8); z++) put(solid, x * 1e4 + z, [s.x0, s.x1, s.z0, s.z1]);
@@ -172,10 +172,12 @@ export class Detail {
     m.castShadow = !!K[1] && l === 0; m.receiveShadow = l === 0; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'detail:' + ty + ':' + l; m.tris = (g.index || g.attributes.position).count / 3; if (K[0] === 'd') m.renderOrder = .5; this.root.add(m); this.meshes.set(k, m); return m;
   }
   setQuality(k) { if (this.quality !== k) { this.quality = k; this.dirty = true; } }
+  /** 1 is everything; smaller brings the simpler shapes closer. */
+  setScale(k) { if (this.scale !== k) { this.scale = k; this.dirty = true; } }
   show(v) { if (v) this.start(); if (this.on !== v) this.dirty = true; this.on = v; this.root.visible = v; }
   /** Called once per drawn frame. head: the player's head, or null when nothing needs keeping clear. */
   update(cam, night, head, cars) {
-    if (!this.on) return; U.night.value = night; U.clear.value = head ? 1 : 0; if (head) U.head.value.copy(head); const at = cam.position, R = RANGE[this.quality]; cam.getWorldDirection(dir);
+    if (!this.on) return; U.night.value = night; U.clear.value = head ? 1 : 0; if (head) U.head.value.copy(head); const at = cam.position, R = RANGE[this.quality].map((r, i) => r * (i === 2 ? .5 + this.scale / 2 : this.scale)); cam.getWorldDirection(dir);
     // generate the blocks that came into range, nearest first, a few milliseconds at a time
     const bx = Math.floor(at.x / 50) * 100 + Math.floor(at.z / 50); if (this.dirty || bx !== this.bx) { this.bx = bx; this.todo = this.plan.cells().map(([i, j]) => { const c = this.plan.centre(i, j); return [Math.max(0, Math.hypot(c[0] - at.x, c[1] - at.z) - 62), i, j]; }).filter(b => b[0] < R[2] && !this.blocks.has(b[1] + ',' + b[2])).sort((a, b) => a[0] - b[0]); if (this.blocks.size > 190) for (const [k] of this.blocks) { const c = this.plan.centre(...k.split(',').map(Number)); if (Math.hypot(c[0] - at.x, c[1] - at.z) > R[2] + 260) this.blocks.delete(k); } }
     if (this.todo?.length) { const t0 = performance.now(); while (this.todo.length && (this.todo[0][0] < 45 || performance.now() - t0 < 2.5)) { const [d, i, j] = this.todo.shift(); this.blocks.set(i + ',' + j, this.make(i, j)); this.fresh = true; if (d < 45) this.dirty = true; } } if (this.fresh && (!this.todo.length || ++this.waited > 9)) { this.dirty = true; this.fresh = false; this.waited = 0; }

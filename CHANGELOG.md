@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1, 27 December 2026: LEVEL 1 runs lighter
+
+- Lighter windows and shopfronts, shorter detail distance on High.
+- LEVEL 1 watches the frame rate. Below 42 FPS it brings simpler shapes closer and draws a little less sharply, in up to three steps, and goes back when the game is smooth. LEVEL 0 is never touched.
+
 ## 0.10.0, 27 December 2026: graphics LEVEL 0 and LEVEL 1
 
 - One global variable, `LEVEL` (0 to 9), switched at once with the number keys, with `?level=N` in the address, or in the console. LEVEL 0 is the original picture. LEVEL 1 is the new default. 2 to 9 are accepted but draw LEVEL 1 until they are built.
