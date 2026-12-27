@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0, 27 December 2026: movie night
+
+- Watch real films together on the screen at home: YouTube and Vimeo videos that allow it, direct links (mp4, webm, m3u8), the same file from both devices, and ten free films from the Internet Archive.
+- Play, pause and position are kept on the server. Each device compares itself with it and corrects.
+- Sit on the sofa and pick Movie night. Invite, join, take the remote, react, ask for a pause, snacks, subtitles, own volume, on the TV, bigger or full screen.
+- Lights go down and curtains close while a film plays, and come back after.
+- Leaving the house pauses only there. A lost connection or a reloaded page finds the right second again.
+- Services that do not allow embedding are opened in the browser with a shared countdown. The game says plainly that this is not synchronised.
+- The list of films you watched is saved only when both agree.
+- Fixed: two people who sat down at the same moment could take the same seat.
+- Curtains open and close at the window, with one press.
+- New: `docs/MOVIES.md`, `src/movie.js`, `src/moviesim.js`, `supabase/migrations/0006_movies.sql`.
+
 ## 0.13.2, 27 December 2026
 
 - Fixed: with High graphics and closed curtains (film mood), a black block covered much of the screen at home. Two points of the curtain had no direction, and the glow spread the invalid pixels.

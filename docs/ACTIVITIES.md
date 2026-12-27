@@ -13,7 +13,7 @@ Checked in the code on 27 December 2026 against the two lifestyle prompts, befor
 |---|---|---|---|
 | Restaurant dates | Partial | Full table service on the cruise ship: sit, order, waiter, eat | City restaurants only sell food at the counter |
 | Cafe dates | Partial | Order, carry, sit, sip | No table service, no outdoor tables in most |
-| Movie dates | Works (0.13) | Star Cinema: ticket, popcorn, seats side by side, films by the clock | Choosing the film |
+| Movie dates | Works (0.14) | At home: real films on your own screen, in step, see [MOVIES.md](MOVIES.md). Star Cinema: ticket, popcorn, seats, films by the clock | |
 | Karaoke | Works (0.13) | Echo Karaoke: four songs, solo or duet | More songs |
 | Bowling | Works (0.13) | On the real lane, two players | |
 | Pool | Works (0.13) | Eight-ball at every table | Snooker |
