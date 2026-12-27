@@ -11,7 +11,7 @@ export const FH = 4, SLAB = .3, Y0 = .12;
 
 export class Site {
   /** x0: west wall, z0: front wall (south). Depth v runs north. floors: how many are built. */
-  constructor(ctx, o) { Object.assign(this, { ctx, sp: ctx.sp, scene: ctx.scene, spots: {}, doorsList: [], paths: new Map(), rooms: [], anim: [] }, o); this.b = Array.from({ length: this.floors }, () => new Builder()); this.out = new Builder(); }
+  constructor(ctx, o) { Object.assign(this, { ctx, sp: ctx.sp, scene: ctx.scene, spots: {}, doorsList: [], walls: [], paths: new Map(), rooms: [], anim: [] }, o); this.b = Array.from({ length: this.floors }, () => new Builder()); this.out = new Builder(); }
   X(u) { return this.x0 + u; } Z(v) { return this.z0 - v; } Y(f) { return Y0 + f * FH; }
   inside(p, m = 0) { return p.x > this.x0 - m && p.x < this.x0 + this.w + m && p.z < this.z0 + m && p.z > this.z0 - this.d - m; }
   floorOf(y) { return Math.max(0, Math.min(this.floors - 1, Math.floor((y - Y0 + .6) / FH))); }
@@ -26,6 +26,7 @@ export class Site {
   roomAt(p) { if (!this.inside(p)) return null; const f = this.floorOf(p.y), u = p.x - this.x0, v = this.z0 - p.z; return this.rooms.find(r => r.f === f && u >= r.u0 && u < r.u1 && v >= r.v0 && v < r.v1)?.name || null; }
   /** Wall along u (axis 'u', at depth v) or along v (axis 'v', at u). gaps: [from, to, kind] kind: door, open, glass, lock:fn */
   wall(f, axis, at, a, z, o = {}) {
+    this.walls.push({ f, axis, at, a, z, gaps: o.gaps || [], glass: !!o.glass, h: o.h });
     const { mat = 'pl_inner', gaps = [], glass = false, h = 3.3 } = o, ax = axis === 'u' ? 'x' : 'z', At = ax === 'x' ? this.Z(at) : this.X(at), b = this.b[f], y = this.Y(f), conv = (p, q) => ax === 'x' ? [this.X(p), this.X(q)] : [this.Z(q), this.Z(p)], [A, B] = conv(a, z), holes = [];
     for (const [p, q, kind, lock] of gaps) { const [P, Q] = conv(p, q); holes.push([P, Q]); if (kind !== 'open') { const d = door(this.sp, this.scene, { axis: ax, at: At, a: P, z: Q, y, h: 2.2, kind: kind === 'glass' || kind === 'slide' ? 'slide' : 'swing', glass: kind === 'glass' || kind === 'slide', mat: o.doorMat || 'oak' }); d.solid.door = 1; if (lock) d.lock = lock; d.site = this; this.doorsList.push(d); } if (glass) glazing(b, this.sp, ax, At, P, Q, y + 2.2, y + h, 9, 'dark', true); }
     if (glass) { let u = A; for (const [P, Q] of [...holes].sort((m, n) => m[0] - n[0]).concat([[B, B]])) { if (P - u > .05) { b.box(mat, ax === 'x' ? (u + P) / 2 : At, y, ax === 'x' ? At : (u + P) / 2, ax === 'x' ? P - u : .1, glass === 'low' ? .9 : .12, ax === 'x' ? .1 : P - u); glazing(b, this.sp, ax, At, u, P, y + (glass === 'low' ? .9 : .12), y + h, 1.6, 'dark', false); ax === 'x' ? this.sp.solid((u + P) / 2, y, At, P - u, h, .12, { glass: 1 }) : this.sp.solid(At, y, (u + P) / 2, .12, h, P - u, { glass: 1 }); } u = Q; } }

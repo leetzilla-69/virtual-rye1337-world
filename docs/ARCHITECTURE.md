@@ -84,3 +84,7 @@ Traffic, police and passers-by run on each device and are not shared. Money is c
 ## The cruise ship
 
 `src/shipsim.js` holds her route and timetable: position and heading are a function of the clock. `src/shipbuild.js` builds her in her own coordinates with her own collision space. While you are aboard, `src/ship.js` keeps your position in ship coordinates, moves and collides you there, and converts to world coordinates every frame, so she can turn and you stay where you stand. Players aboard send their ship coordinates to each other for the same reason.
+
+## Interiors, windows and people (0.11.0)
+
+`decor.js` holds the furniture pieces and `Fit`, which places a piece only where it overlaps nothing, blocks no door or prompt, and touches a wall when it must. `fitout.js` says what goes in each room. `purpose.js` gives each city building its use, name and hours. `windows.js` paints one picture with all rooms and people and holds the shader code that `city.js` puts into the wall material. `populace.js` works out where everybody outside is from the clock. See `INTERIORS.md`.

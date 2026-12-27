@@ -5,6 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { M, G, Builder, trees } from './build.js';
 import { hash, rng } from './logic.js';
 import * as C from './citydata.js';
+import { useOf } from './purpose.js';
+import { winU, WINDOW_GLSL } from './windows.js';
 
 const mx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
 export const cityU = { night: { value: 0 } };
@@ -12,9 +14,9 @@ export const cityU = { night: { value: 0 } };
 function facadeMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .85 });
   m.onBeforeCompile = s => {
-    s.uniforms.uN = cityU.night; s.vertexShader = 'attribute vec4 aS;flat varying vec4 vS;varying vec3 vL;varying vec3 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vL=position*sc;vQ=normal;vS=aS;');
-    s.fragmentShader = `flat varying vec4 vS;varying vec3 vL;varying vec3 vQ;uniform float uN;float gWin,gLit;
-      float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.uniforms.uN = cityU.night; Object.assign(s.uniforms, winU); s.vertexShader = 'attribute vec4 aS;attribute float aU;flat varying float vU;flat varying vec2 vH;varying vec3 vV;flat varying vec4 vS;varying vec3 vL;varying vec3 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vL=position*sc;vQ=normal;vS=aS;vU=aU;vH=sc.xz*.5;vV=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz-cameraPosition;');
+    s.fragmentShader = `flat varying vec2 vH;flat varying vec4 vS;varying vec3 vL;varying vec3 vQ;uniform float uN;float gWin,gLit;
+      float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n${WINDOW_GLSL}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { float side=step(abs(vQ.y),.5),u=abs(vQ.x)>.5?vL.z:vL.x;vec2 g=vec2(u/vS.y+64.,vL.y/vS.x),c=floor(g),f=fract(g),w=fwidth(g)+1e-4;
         vec2 a,b;if(vS.z<.5){a=vec2(.2,.26);b=vec2(.8,.82);}else if(vS.z<1.5){a=vec2(.05,.1);b=vec2(.95,.94);}else if(vS.z<2.5){a=vec2(.08,.0);b=vec2(.92,.0);}else{a=vec2(.27,.3);b=vec2(.73,.8);}
         if(c.y<.5&&vS.z<1.5&&vS.x<6.){a=vec2(.06,.05);b=vec2(.94,.8);}
@@ -22,9 +24,21 @@ function facadeMaterial() {
         float h=hh(c+vS.w*37.+step(.5,abs(vQ.x))*11.);gLit=step(vS.z<1.5?.56:.42,h)*(.45+.55*hh(c*1.7+vS.w));
         vec3 gl=vS.z>.5&&vS.z<1.5?mix(vec3(.09,.15,.19),diffuseColor.rgb*.55,.5):vec3(.1,.14,.17);
         if(vS.z>1.5&&vS.z<2.5)diffuseColor.rgb*=.93+.07*step(.5,fract(u*1.6));else diffuseColor.rgb*=.92+.08*hh(floor(vL.xz*2.)+floor(vL.y*2.));
-        diffuseColor.rgb*=1.-.22*side*(1.-smoothstep(0.,1.2,vL.y));diffuseColor.rgb=mix(diffuseColor.rgb,gl*(.75+.5*h),k);if(vQ.y>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.41),vS.z>2.5?0.:.75);}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,gWin);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.45,gWin);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mix(vec3(1.,.74,.42),vec3(.86,.92,1.),step(.8,hh(vec2(vS.w,2.))))*gWin*gLit*uN*.95;');
+        diffuseColor.rgb*=1.-.22*side*(1.-smoothstep(0.,1.2,vL.y));gRoom=vec3(0.);if(uL>.5){if(vS.z<.5||vS.z>2.5){float hw=abs(vQ.x)>.5?vH.y:vH.x,uc=abs((c.x-63.5)*vS.y);float gf=c.y<.5&&vS.z<1.5&&vS.x<6.?.49:vS.z<.5?.33:.28;k*=step(uc+vS.y*gf,hw+.02);gWin=k;}bool wk=vS.z>1.5&&vS.z<2.5;vec2 g2=g,c2=c,f2=f,w2=w;
+          if(wk){g2=vec2(u/6.+64.,vL.y/6.);c2=floor(g2);f2=fract(g2);w2=fwidth(g2)+1e-4;vec2 e2=smoothstep(vec2(.12,.2)-w2,vec2(.12,.2)+w2,f2)*(1.-smoothstep(vec2(.88,.62)-w2,vec2(.88,.62)+w2,f2));k=e2.x*e2.y*side*step(c2.y,.5)*step(6.,vS.x)*step(hh(c2+vS.w),.7);k*=1.-.75*smoothstep(.42,.46,abs(fract(f2.x*4.)-.5));gWin=k;}
+          if(k>.01){float use=(c2.y<.5&&vS.z<1.5&&vS.x<6.&&vU<100.)?7.:mod(vU,100.);vec4 S0=vS;float mp=max(w2.y*(wk?6.:vS.x),w2.x*(wk?6.:vS.y));vec3 N=vQ,V=normalize(vV);float lit;
+            float hc=hh(c2*1.31+vS.w*3.);vec4 W=uW[int(use)];vec3 rm;
+            if(mp>.1){float nb=vS.y<2.2?3.:vS.y>4.4?1.:2.;vec2 rc=vec2(floor(c2.x/nb),c2.y);float o=step(hh(rc+vS.w),W.x);lit=step(hh(rc*1.37+vS.w*2.1+3.)*.75+(1.-o)*.25,W.y);rm=vec3(.5,.43,.35)*(vec3(.34,.37,.41)*(1.-uN)*.5+mix(vec3(1.05,.78,.48),vec3(1.,.97,.9),step(.5,hh(rc.yx+vS.w)))*lit*mix(.1,.3+.45*hh(rc*2.3),uN)+.008);}
+            else if(wk)rm=room(g2*vec2(1.,1.),c2,use,V,N,vS.w,0.,lit);else rm=room(g2,c2,use,V,N,vS.w,log2(max(mp,.001)*85.*float(textureSize(uA,0).x)/2048.),lit);
+            // curtains and blinds hang just behind the glass
+            if(use!=7.&&!wk){float shut=step(hc,W.z),fold=.8+.2*sin(f2.x*70.+hc*9.);vec3 cc=mix(mix(vec3(.86,.82,.74),vec3(.62,.7,.72),step(.4,fract(hc*7.))),vec3(.78,.52,.42),step(.8,fract(hc*7.)));float cv;
+              if(use==1.||use==3.||use==4.){float dn=shut>.5?.95:fract(hc*13.)<.45?.12+.3*fract(hc*29.):0.;cv=step(b.y-(b.y-a.y)*dn,f2.y);cc=vec3(.86,.87,.85);fold=.72+.28*smoothstep(.2,.5,abs(fract(f2.y*vS.x*9.)-.5));if(mp>.05)fold=.86;}
+              else{float ed=min(f2.x-a.x,b.x-f2.x)/(b.x-a.x);cv=shut>.5?1.:step(ed,.1+.1*fract(hc*17.));if(mp>.05)fold=.85;}
+              vec3 back=cc*fold*(vec3(.3,.33,.36)*(1.-uN)+vec3(.95,.6,.3)*lit*uN*.34+.012);rm=mix(rm,back,cv*.94);}
+            float fz=pow(1.-clamp(abs(dot(V,N)),0.,1.),4.);gRoom=rm*(1.-.85*fz)*(vS.z>.5&&vS.z<1.5?mix(vec3(1.),vec3(.8,.92,.95),.8):vec3(1.));gl=vec3(.03,.045,.05);h=.5;}}
+        diffuseColor.rgb=mix(diffuseColor.rgb,gl*(.75+.5*h),k);if(vQ.y>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.41),vS.z>2.5?0.:.75);}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,gWin);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.45*(1.-uL),gWin);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mix(vec3(1.,.74,.42),vec3(.86,.92,1.),step(.8,hh(vec2(vS.w,2.))))*gWin*gLit*uN*.95*(1.-uL)+gRoom*gWin;');
   };
   return m;
 }
@@ -54,8 +68,8 @@ export function buildCity(ctx) {
   }
   for (let i = C.VMIN; i < C.VMAX; i++) if (i < -2 || i > 0) { const x0 = C.VX(i) + 6; b.box('paving', x0 + 44, -.05, 23, 100, .17, 32); sp.floor(x0 - 6, 7, x0 + 94, 39, .12); for (let u = 6; u < 88; u += 14) tree(x0 + u, 10.5, .75, .12); for (let u = 12; u < 88; u += 26) { lamp(x0 + u, 7.8, 2); lamp(x0 + u, 45.4, 0); } }
   // ---- buildings ----
-  const { buildings: B, roofs: R } = C.makeBuildings(), box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, .5, 0); const S = new Float32Array(B.length * 4), bm = instanced(box, facadeMaterial(), B.length);
-  B.forEach((o, i) => { bm.setMatrixAt(i, mx.compose(v1.set(o.x, o.y, o.z), q0.identity(), v2.set(o.w, o.h, o.d))); bm.setColorAt(i, col.setHex(o.color)); S.set([o.floor, o.bay, o.style, hash(i * 7) * 20], i * 4); sp.solid(o.x, o.y, o.z, o.w, o.h, o.d); }); box.setAttribute('aS', new THREE.InstancedBufferAttribute(S, 4)); scene.add(bm);
+  const { buildings: B, roofs: R } = C.makeBuildings(), box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, .5, 0); const S = new Float32Array(B.length * 4), U = new Float32Array(B.length), bm = instanced(box, facadeMaterial(), B.length);
+  B.forEach((o, i) => { bm.setMatrixAt(i, mx.compose(v1.set(o.x, o.y, o.z), q0.identity(), v2.set(o.w, o.h, o.d))); bm.setColorAt(i, col.setHex(o.color)); S.set([o.floor, o.bay, o.style, hash(i * 7) * 20], i * 4); U[i] = useOf(o, i) + (o.y < 1 ? 0 : 100); sp.solid(o.x, o.y, o.z, o.w, o.h, o.d); }); box.setAttribute('aS', new THREE.InstancedBufferAttribute(S, 4)); box.setAttribute('aU', new THREE.InstancedBufferAttribute(U, 1)); scene.add(bm);
   { const g = new THREE.CylinderGeometry(0, Math.SQRT1_2, 1, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, .5, 0); const m = instanced(g, new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true }), R.length); R.forEach((o, i) => { m.setMatrixAt(i, mx.compose(v1.set(o.x, o.y, o.z), q0, v2.set(o.w, o.h, o.d))); m.setColorAt(i, col.setHex(o.color)); }); scene.add(m); }
   // ---- highlands ----
   { const x0 = -1520, x1 = 1580, z0 = -2240, z1 = H - 19, nx = 248, nz = 88, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2); const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = C.hill(x, z) - .05; p.setY(i, y); col.setHSL(.24 - Math.min(.08, y * .0008), .26, .62 + hash(i) * .07 - Math.min(.14, y * .0016)); c.set([col.r, col.g, col.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 6, p.getZ(i) / 6);

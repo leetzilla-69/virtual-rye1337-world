@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0, 27 December 2026: a city with people in it
+
+- Every room you can enter is furnished: the IT office (3 floors), the hospital (2 floors, with new consultation, treatment and imaging rooms, bathrooms and a lift lobby), market, cafe, church, temple, the lobby, lounge and gym of Casuarina Court, and the walls and ceilings of the flat. 2,960 pieces and 13,600 small things, all checked for overlaps, doors and reach.
+- Living windows: a furnished room with depth behind every window of the other 1,453 buildings, with people working, cooking, eating, teaching and sleeping. Lights, televisions, curtains and people follow the hour. LEVEL 0 keeps the old windows.
+- Every building has a use, a name and hours. Read the board at the wall to see who is inside.
+- New people everywhere: shoppers, guests, worshippers, joggers, swimmers, families, more office staff, hourly hospital visitors, and 2,600 errands from door to door, with rush hours and a few people at night.
+- Shadows are drawn again only when needed, which lowers the work per frame at LEVEL 1.
+- New: `docs/REFERENCES.md`, `docs/INTERIORS.md`, `tests/interiors.mjs`, `tests/purpose.test.mjs`, `tests/plan.mjs`.
+
 ## 0.10.2, 27 December 2026: device test
 
 - `?bench` in the address measures the frame rate of the device at every graphics level.
