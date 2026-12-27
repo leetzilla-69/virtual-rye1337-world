@@ -5,6 +5,7 @@
 - Checked with the real services on the live website. Four films in the list took 30 to 60 seconds to start and The General had been removed by the archive. They now use other copies that open within a few seconds.
 - Internet Archive subtitles load. The old address refuses other pages.
 - A Vimeo video that never answers now says so, instead of loading for ever.
+- A film that breaks or takes too long shows Try again, and comes back at the shared second.
 - A door can always be opened, even with somebody standing in front of it.
 
 ## 0.14.0, 27 December 2026: movie night
