@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.5, 27 December 2026
+
+- On phones everything on the screen is smaller: clock, map, buttons, stick, messages and sheets. Every button keeps at least 44 px of height for the finger.
+
 ## 0.18.4, 27 December 2026
 
 - The game's phone is smaller on mobile, and every app is in sight without scrolling, upright and sideways.

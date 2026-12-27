@@ -2,7 +2,7 @@
 // npm run test:play              all of them
 // npm run test:play update ship  only these
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
-export const ALL = ['play', 'drive', 'city-life', 'work', 'hospital', 'homelife', 'camera', 'sea', 'ship', 'level', 'interiors', 'inside', 'together', 'dinner', 'club', 'clean', 'movie', 'travel', 'phone', 'webtv', 'update'];
+export const ALL = ['play', 'drive', 'city-life', 'work', 'hospital', 'homelife', 'camera', 'sea', 'ship', 'level', 'interiors', 'inside', 'together', 'dinner', 'club', 'clean', 'movie', 'travel', 'phone', 'hud', 'webtv', 'update'];
 const dir = import.meta.dirname, LIMIT = 15 * 60000, pick = process.argv.slice(2), bad = pick.filter(n => !ALL.includes(n) && !fs.existsSync(path.join(dir, n + '.mjs'))); if (bad.length) { console.error('No such test: ' + bad.join(', ') + '. There are: ' + ALL.join(', ')); process.exit(2); }
 /** The line that says what went wrong, and where in our tests. */
 export function cause(out) { const L = out.replace(/\x1b\[[0-9;]*m/g, '').split('\n'), i = L.findIndex(l => /^(\w+\.\w+: )?\w*Error\b/.test(l.trim())), at = L.slice(Math.max(0, i)).find(l => /\/tests\/[\w-]+\.mjs:\d+/.test(l)); return ((i < 0 ? L.filter(l => l.trim()).at(-1) || 'no output' : L[i].trim()) + (at ? ` (${/tests\/[\w-]+\.mjs:\d+/.exec(at)[0]})` : '')).slice(0, 300); }
