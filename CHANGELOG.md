@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.4, 27 December 2026
+
+- The game's phone is smaller on mobile, and every app is in sight without scrolling, upright and sideways.
+
 ## 0.18.3, 27 December 2026
 
 - The barista at the Kopi & Tide is now Faris.
