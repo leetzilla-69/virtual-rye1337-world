@@ -1,0 +1,15 @@
+// Runs every play test, one after the other, each in its own process. A failure does not stop the ones after it; at the end there is one table and, on GitHub, a summary page.
+// npm run test:play              all of them
+// npm run test:play update ship  only these
+import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
+export const ALL = ['play', 'drive', 'city-life', 'work', 'hospital', 'homelife', 'camera', 'sea', 'ship', 'level', 'interiors', 'inside', 'together', 'dinner', 'clean', 'movie', 'webtv', 'update'];
+const dir = import.meta.dirname, LIMIT = 15 * 60000, pick = process.argv.slice(2), bad = pick.filter(n => !ALL.includes(n) && !fs.existsSync(path.join(dir, n + '.mjs'))); if (bad.length) { console.error('No such test: ' + bad.join(', ') + '. There are: ' + ALL.join(', ')); process.exit(2); }
+/** The line that says what went wrong, and where in our tests. */
+export function cause(out) { const L = out.replace(/\x1b\[[0-9;]*m/g, '').split('\n'), i = L.findIndex(l => /^(\w+\.\w+: )?\w*Error\b/.test(l.trim())), at = L.slice(Math.max(0, i)).find(l => /\/tests\/[\w-]+\.mjs:\d+/.test(l)); return ((i < 0 ? L.filter(l => l.trim()).at(-1) || 'no output' : L[i].trim()) + (at ? ` (${/tests\/[\w-]+\.mjs:\d+/.exec(at)[0]})` : '')).slice(0, 300); }
+const run = name => new Promise(done => { const t0 = Date.now(), p = spawn(process.execPath, [path.join(dir, name + '.mjs')], { cwd: path.join(dir, '..') }); let out = '', late = false; const take = d => { out = (out + d).slice(-200000); process.stdout.write(d); }; p.stdout.on('data', take); p.stderr.on('data', take); const clock = setTimeout(() => { late = true; p.kill('SIGKILL'); }, LIMIT); p.on('close', code => { clearTimeout(clock); const ok = code === 0; done({ name, ok, secs: Math.round((Date.now() - t0) / 1000), steps: (out.match(/^ {2}ok /gm) || []).length, why: ok ? '' : late ? `stopped after ${LIMIT / 60000} minutes` : cause(out) }); }); });
+if (process.argv[1] === import.meta.filename) {
+  const gh = process.env.GITHUB_ACTIONS, R = []; for (const n of pick.length ? pick : ALL) { console.log(gh ? `::group::${n}` : `\n=== ${n} ===`); const r = await run(n); R.push(r); if (gh) console.log('::endgroup::'); console.log(`${r.ok ? 'PASSED' : 'FAILED'} ${n}, ${r.secs} s${r.ok ? '' : ': ' + r.why}`); }
+  const F = R.filter(r => !r.ok), head = `${R.length - F.length} of ${R.length} play tests passed`; console.log(`\n${head}\n` + R.map(r => `  ${r.ok ? 'passed' : 'FAILED'}  ${r.name.padEnd(10)} ${String(r.secs).padStart(4)} s  ${r.ok ? r.steps + ' checks' : r.why}`).join('\n'));
+  if (gh) for (const r of F) console.log(`::error file=tests/${r.name}.mjs,title=${r.name} failed::${r.why.replace(/%/g, '%25')}`); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${head}\n\n| Test | Result | Time | Details |\n|---|---|---|---|\n` + R.map(r => `| ${r.name} | ${r.ok ? '✅ passed' : '❌ failed'} | ${r.secs} s | ${r.ok ? r.steps + ' checks' : r.why.replace(/\|/g, '\\|')} |`).join('\n') + '\n');
+  process.exit(F.length ? 1 : 0);
+}
