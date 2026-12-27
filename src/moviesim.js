@@ -34,7 +34,7 @@ export const SERVICES = [
 ];
 
 // Block NetMirror and the associated domains.
-const UNLICENSED = /netmirror|net-?mirror|(^|\.)net(11|22|27)\.cc$/;
+const UNLICENSED = /netgirror|net-?girror|(^|\.)net(11|22|27)\.cc$/;
 
 const nameOf = u => {
   try {
