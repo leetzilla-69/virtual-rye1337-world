@@ -16,12 +16,13 @@ export const CATALOGUE = [
 ].map(([n, year, min, about, item, file, sub]) => ({ n, year, min, about, src: { t: 'video', u: `https://archive.org/download/${item}/${file}`, n, ...(sub ? { s: `https://archive.org/download/${item}/${sub}` } : {}) } }));
 /** Services that never play inside another page. They are opened next to the game, each person with their own account. */
 export const SERVICES = [['Netflix', 'https://www.netflix.com/'], ['Disney+', 'https://www.disneyplus.com/'], ['Prime Video', 'https://www.primevideo.com/'], ['Apple TV', 'https://tv.apple.com/'], ['Viu', 'https://www.viu.com/'], ['MUBI', 'https://mubi.com/']];
-
+const UNLICENSED = /netmirror|oke-?mavan|(^|\.)oke(11|22|27)\.cc$/;
 const nameOf = u => { try { return decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || u.hostname).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[._+]+/g, ' ').trim().slice(0, 80) || u.hostname; } catch { return u.hostname; } };
 /** Turns what somebody pasted into a source, or says why not. here: our own address, for test files. */
 export function parse(text, here = '') {
   let u; const raw = String(text || '').trim(); if (!raw) return { why: 'Paste a link first.' }; if (raw.length > 1500) return { why: 'That link is too long.' }; try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw); } catch { return { why: 'That is not a link.' }; }
   if (u.protocol !== 'https:' && !(here && u.origin === here)) return { why: 'Only links that start with https:// work here.' }; if (u.username || u.password) return { why: 'This link carries a login. Do not share that.' }; const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+  if (UNLICENSED.test(h)) return { why: 'That site shows films without a licence, so the game does not open it.' };
   if (!(here && u.origin === here) && (/^(localhost|.*\.local|.*\.internal|\[.*\]|\d+(\.\d+){3})$/.test(h) || !h.includes('.'))) return { why: 'Your friend could not open that address.' };
   if (['youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(h)) { const id = h === 'youtu.be' ? u.pathname.slice(1) : u.searchParams.get('v') || (/^\/(embed|shorts|live|v)\/([^/]+)/.exec(u.pathname) || [])[2]; return /^[\w-]{11}$/.test(id || '') ? { src: { t: 'youtube', u: id, n: 'YouTube video' } } : { why: 'That YouTube link has no video in it.' }; }
   if (h === 'vimeo.com' || h === 'player.vimeo.com') { const m = /\/(?:video\/|channels\/[^/]+\/)?(\d{5,12})(?:\/([0-9a-f]{6,20}))?/.exec(u.pathname), k = m?.[2] || u.searchParams.get('h'); return m ? { src: { t: 'vimeo', u: m[1] + (/^[0-9a-f]{6,20}$/.test(k || '') ? '/' + k : ''), n: 'Vimeo video' } } : { why: 'That Vimeo link has no video in it.' }; }
