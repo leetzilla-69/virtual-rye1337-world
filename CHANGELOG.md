@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0, 27 December 2026: every door opens
+
+- You can walk into every building: 1,385 structures, 4,597 floors, 87,542 rooms of 117 kinds. Go to a door and press Go into. Lifts, stairs and ladders lead to the other floors. Only 35 factory chimneys are solid.
+- Each floor is planned for its own building (size, use, doors, shop signs) and furnished by rules. The plan is the same for every player. Nothing is built until somebody goes in.
+- People inside have jobs and hours. Beds, seats, kitchens, counters, machines and shelves can be used.
+- Named places are real buildings: City Hall, police station, school, bowling lanes, chess club, garages, hotel.
+- Airport hall, control tower, ferry terminal, bell tower, lighthouse and four parked aircraft have an inside.
+- Aurelia Star: a new crew deck (engine room, control room, workshop, crew cabins, mess, galley, sick bay, stores) and more furniture on the guest decks.
+- Bay Stadium: pitch, stands, tunnel, players, coaches and supporters. Island huts and beach kiosks are furnished.
+- Fixed: lamps inside rooms and on the ship went out when the city changed its street lamps.
+- New: `docs/INVENTORY.md`, `docs/inventory.csv`, `tests/plans.test.mjs`, `tests/inside.mjs`, `tests/everydoor.mjs`, `tests/inventory.mjs`.
+
 ## 0.11.1, 27 December 2026
 
 - People who stand right in front of the camera are not drawn.

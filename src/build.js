@@ -142,6 +142,7 @@ export class Space {
   solid(x, y, z, w, h, d, o = {}) { const s = { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2, ...o }; this.solids.push(s); this.index(s); return s; }
   index(s) { s.cells = []; for (let i = Math.floor((s.x0 - 1) / 8); i <= Math.floor((s.x1 + 1) / 8); i++) for (let j = Math.floor((s.z0 - 1) / 8); j <= Math.floor((s.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(s); s.cells.push(k); } }
   move(s, x, z, w, d) { for (const k of s.cells) { const a = this.grid.get(k); a.splice(a.indexOf(s), 1); } s.x0 = x - w / 2; s.x1 = x + w / 2; s.z0 = z - d / 2; s.z1 = z + d / 2; this.index(s); }
+  remove(s) { for (const k of s.cells) { const a = this.grid.get(k), i = a ? a.indexOf(s) : -1; if (i >= 0) a.splice(i, 1); } const i = this.solids.indexOf(s); if (i >= 0) this.solids.splice(i, 1); }
   near(x, z) { return this.grid.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) || []; }
   around(x, z) { const out = new Set(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const s of this.grid.get((Math.floor(x / 8) + i) * 1000 + Math.floor(z / 8) + j) || []) out.add(s); return out; }
   floor(x0, z0, x1, z1, y, yEnd) { this.floors.push({ x0, x1, z0, z1, y, yEnd }); }

@@ -65,7 +65,7 @@ export class Site {
   show(p) { const near = this.inside(p, 45), f = this.inside(p, 1) ? this.floorOf(p.y) : 0, st = this.inside(p) && p.x < this.x0 + 3.5 && p.z < this.z0 - this.d + 8.5; this.groups.forEach((g, i) => { g.visible = near && (i === f || (st && Math.abs(i - f) < 2) || (!this.inside(p, 1) && i === 0)); }); }
 
   // ---------- lift ----------
-  panel() { const { ui } = this.api, f = this.floorOf(this.api.pos.y); ui.sheet('Lift', this.floorNames.map(([n, s], i) => el('button', { className: i === f ? 'alt' : 'go', disabled: i === f, text: `${n}: ${s}`, on: () => { ui.close(); this.ride(i); } })).reverse()); }
+  panel() { const { ui } = this.api, f = this.floorOf(this.api.pos.y); ui.sheet('Lift', this.floorNames.map(([n, s], i) => el('button', { className: i === f ? 'alt' : 'go', disabled: i === f, text: `${n}: ${s}`, on: () => { ui.close(); this.ride(i); } })).concat((this.more || []).map(([n, s, go]) => el('button', { className: 'go', text: `${n}: ${s}`, on: () => { ui.close(); go(); } }))).reverse()); }
   ride(i) { const { g, sfx, ui, pos } = this.api, f = this.floorOf(pos.y); if (this.moving || i === f) return; this.moving = true; g.mode = 'busy'; clearTimeout(g.bt); g.act = 'idle'; sfx.open(); const T = g.quick ? 30 : 1100 + Math.abs(i - f) * 700; setTimeout(() => { sfx.lift?.(T / 1000); g.shake = T / 9000; }, g.quick ? 5 : 700); setTimeout(() => { pos.y += (i - f) * FH; const c = this.spots['lift_' + i]; if (Math.hypot(pos.x - c.x, pos.z - c.z) > 1) { pos.x = c.x; pos.z = c.z; } g.camJump = (i - f) * FH; sfx.ding(); g.mode = 'walk'; this.moving = false; ui.toast(`${this.floorNames[i][0]}: ${this.floorNames[i][1]}`); }, T + (g.quick ? 10 : 800)); }
 
   // ---------- walking grid ----------

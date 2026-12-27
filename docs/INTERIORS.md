@@ -1,8 +1,8 @@
 # Buildings, rooms and people
 
-Two kinds of building make the city.
+Every building can be entered. The full list is in [INVENTORY.md](INVENTORY.md) and [inventory.csv](inventory.csv).
 
-**Buildings you can enter.** Real rooms, real furniture, people drawn as full figures. Checked by `node tests/interiors.mjs`.
+**Made by hand.** Checked by `node tests/interiors.mjs` and `node tests/ship.mjs`.
 
 | Building | Areas | Furniture and finish | Small things | People |
 |---|---|---|---|---|
@@ -14,9 +14,11 @@ Two kinds of building make the city.
 | Kadaloram Temple | court, hall | 71 | 332 | visitors morning and evening, flower seller |
 | Casuarina Court | lobby, lounge, gym | 76 | 519 | concierge and neighbours |
 | Flat 1A | nine rooms | 51 fixed (furniture is the player's) | 59 | the player, guests, pet |
-| Aurelia Star (cruise ship) | 4 decks | furnished in 0.9.0, looked through again, not changed | | 33 crew and guests |
+| Aurelia Star (cruise ship) | 4 guest decks, 1 crew deck | crew deck 536, guest decks 73 more in 0.12.0 | 1,987 on the crew deck | 33 crew and guests, 22 more below |
 
-**All other buildings: 1,453.** You cannot walk in. Each has a use, a name and hours (`src/purpose.js`), a board you can read at the wall, doors that people go in and out of, and a room behind every window (`src/windows.js`).
+**Made by rules.** All other buildings. `src/plans.js` finds every structure and plans each floor: corridors, rooms, doors, shops behind their own signs. `src/furnish.js` has a recipe for each of 117 kinds of room and only puts a piece where nothing overlaps and the room can still be walked. `src/inside.js` builds the floor when a player goes in, streams furniture by distance, brings in people and takes everything away again on leaving. Checked by `tests/plans.test.mjs` (every room) and `tests/everydoor.mjs` (every floor in a browser).
+
+Seen from the street, each building has a use, a name and hours (`src/purpose.js`), a board you can read at the wall, doors that people go in and out of, and a room behind every window (`src/windows.js`).
 
 | Use | Buildings | Who | Busy |
 |---|---|---|---|

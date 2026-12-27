@@ -4,7 +4,7 @@ Checked on 26 December 2026 against version 0.6.0. "Partly" means some of it can
 
 | Plan section | State | In the game | Still missing |
 |---|---|---|---|
-| 3 World | Partly | All eight districts, one road network, mountain pass, beach, farms, airport, harbour | Mall, bank, waterfalls, caves, camping, rivers, rooms inside most buildings, a real entertainment street |
+| 3 World | Partly | All eight districts, an inside for every building, one road network, mountain pass, beach, farms, airport, harbour | Mall, bank, waterfalls, caves, camping, rivers, a real entertainment street |
 | 4 Character | Partly | Male and female, face, skin, hair, clothes, shoes, height, needs with three levels, about 25 movements | Accessories, voice, personality, sleepwear and seasonal clothes, handshake |
 | 5 Multiplayer | Partly | Up to four in a town, invite codes, email login, chat, voice, hugs, shared home, ride together, two-player chess, admin removal | A server that decides money and items, friend list, permissions |
 | 6 Homes | Partly | Furnished apartment, move and turn furniture, TV, music, shower, bed; four homes to buy | Rooms inside bought homes, renting, buying furniture, garage, garden |

@@ -88,3 +88,7 @@ Traffic, police and passers-by run on each device and are not shared. Money is c
 ## Interiors, windows and people (0.11.0)
 
 `decor.js` holds the furniture pieces and `Fit`, which places a piece only where it overlaps nothing, blocks no door or prompt, and touches a wall when it must. `fitout.js` says what goes in each room. `purpose.js` gives each city building its use, name and hours. `windows.js` paints one picture with all rooms and people and holds the shader code that `city.js` puts into the wall material. `populace.js` works out where everybody outside is from the clock. See `INTERIORS.md`.
+
+## Rooms inside every building
+
+`plans.js` (census, floor plans) and `furnish.js` (room recipes) are pure rules and run in Node, so one unit test can check every room of the world. `inside.js` turns a floor into geometry, walls and people on entering. `wares.js` holds the extra furniture, `crewdeck.js` the ship's crew deck and extra guest furniture, `stadium.js` the stadium, `dress.js` furniture in huts and kiosks. Plans depend only on the building's number, so nothing is sent over the network and all players see the same rooms.

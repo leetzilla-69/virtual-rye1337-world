@@ -26,7 +26,7 @@ export const bush = () => { decorMaterials(); return ['leafIn', crown([[0, 0, 0,
 let ART = null; // sixteen small paintings and prints on one sheet
 const art = n => { ART ||= Array.from({ length: 12 }, (_, k) => { const m = new THREE.MeshStandardMaterial({ roughness: .85, map: canvasTex(192, 144, (g, w, h) => { const P = [['#dbe7ea', '#2f6d85', '#f2c46b', '#e06d5a'], ['#f3e3c8', '#8a5a3c', '#5f7d3a', '#d9a35c'], ['#22303a', '#e8b23a', '#7fb6d8', '#f3f0e6'], ['#f4efe6', '#b5402f', '#1f5c66', '#34434a']][k % 4]; g.fillStyle = P[0]; g.fillRect(0, 0, w, h); if (k % 3 === 0) { g.fillStyle = P[2]; g.beginPath(); g.arc(w * (.3 + hash(k) * .4), h * .36, 20 + hash(k * 3) * 14, 0, 7); g.fill(); for (let i = 0; i < 4; i++) { g.fillStyle = [P[1], P[3]][i % 2]; g.globalAlpha = .85; g.beginPath(); g.moveTo(0, h * (.55 + i * .11)); g.bezierCurveTo(w * .3, h * (.42 + i * .11), w * .6, h * (.7 + i * .1), w, h * (.5 + i * .12)); g.lineTo(w, h); g.lineTo(0, h); g.fill(); } } else if (k % 3 === 1) for (let i = 0; i < 9; i++) { g.fillStyle = P[1 + i % 3]; g.globalAlpha = .88; g.fillRect(12 + (i % 3) * 58, 10 + (i / 3 | 0) * 43, 20 + hash(i + k) * 34, 14 + hash(i * 3 + k) * 26); } else { g.strokeStyle = P[1]; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(w / 2, h); g.quadraticCurveTo(w / 2 + (i - 2.5) * 22, h * .6, w / 2 + (i - 2.5) * 30, 26 + Math.abs(i - 2.5) * 12); g.stroke(); g.fillStyle = P[2 + i % 2]; g.beginPath(); g.ellipse(w / 2 + (i - 2.5) * 30, 24 + Math.abs(i - 2.5) * 12, 9, 13, i, 0, 7); g.fill(); } } g.globalAlpha = 1; }) }); m.userData.size = 0; return m; }); return ART[n % 12]; };
 const SG = new Map(); /** Signs are made once per text. */
-const lettering = (t, o = {}) => { const k = t + JSON.stringify(o); if (!SG.has(k)) SG.set(k, sign(t, { w: 512, h: 128, font: '700 62px Outfit,sans-serif', bg: '#23323a', ...o })); return SG.get(k); };
+export const lettering = (t, o = {}) => { const k = t + JSON.stringify(o); if (!SG.has(k)) SG.set(k, sign(t, { w: 512, h: 128, font: '700 62px Outfit,sans-serif', bg: '#23323a', ...o })); return SG.get(k); };
 const PLANT = {}; const foliage = (k) => PLANT[k] ||= ({ big: () => crown([[0, 1.25, 0, .42], [.2, .95, .1, .32], [-.2, 1, -.1, .32], [0, 1.6, 0, .3]], 90, .16, 31), mid: () => crown([[0, .72, 0, .3], [.08, .9, .05, .22]], 46, .13, 32), small: () => crown([[0, .15, 0, .12]], 16, .07, 33), row: () => crown([[-.7, .2, 0, .24], [-.25, .24, 0, .26], [.25, .22, 0, .26], [.7, .24, 0, .24]], 90, .13, 34) })[k]();
 
 // ---------- the pieces: [width, depth, height, make(L, o, n), options]. Front faces +z. n is a number that differs per piece ----------
@@ -131,10 +131,12 @@ export class Fit {
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _1 = new THREE.Vector3(1, 1, 1);
 /** Draws one piece in its own coordinates. */
-class Local {
+export class Local {
   constructor(f, x, y, z, ry) { Object.assign(this, { f, x, y, z, ry, c: Math.cos(ry), s: Math.sin(ry) }); }
   at(a, b) { return [this.x + a * this.c + b * this.s, this.z - a * this.s + b * this.c]; }
   geo(m, g, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) { if (rx || rz) g.applyMatrix4(_m.compose(_p.set(0, 0, 0), _q.setFromEuler(_e.set(rx, ry, rz)), _1)); const q = this.at(x, z); this.f.b.geo(m, g, q[0], this.y + y, q[1], this.ry + (rx || rz ? 0 : ry)); return this; }
+  /** A finished geometry with its own texture places. */
+  keep(m, g, x, y, z) { const s = m.userData.size; m.userData.size = 0; this.geo(m, g, x, y, z); m.userData.size = s; return this; }
   box(m, x, y, z, w, h, d, ry = 0) { return this.geo(m, G.box(w, h, d), x, y + h / 2, z, ry); }
   soft(m, x, y, z, w, h, d, r = .03, ry = 0) { return this.geo(m, G.soft(w, h, d, r, 2), x, y + h / 2, z, ry); }
   cyl(m, x, y, z, r0, r1, h, n = 12) { return this.geo(m, G.cyl(r1, r0, h, n), x, y + h / 2, z); }
