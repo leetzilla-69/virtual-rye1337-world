@@ -3,7 +3,7 @@ create table game.accounts (user_id uuid primary key references auth.users on de
 -- An admin is named by email, then tied for good to the first confirmed account that signs in with it.
 create table game.admins (email text primary key, user_id uuid unique references auth.users on delete set null);
 create table game.settings (one boolean primary key default true check (one), notice text not null default '', ai_on boolean not null default true);
-insert into game.settings default values; insert into game.admins (email) values ('manigarndan@gmail.com');
+insert into game.settings default values; insert into game.admins (email) values ('admin@example.com'); -- use the admin's own address when setting up; it is not kept in this public repository
 alter table game.accounts enable row level security; alter table game.admins enable row level security; alter table game.settings enable row level security;
 
 create function game.is_admin() returns boolean language plpgsql security definer set search_path = '' as $$

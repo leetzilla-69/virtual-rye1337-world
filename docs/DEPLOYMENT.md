@@ -12,6 +12,10 @@
 
 **Email accounts:** Supabase Auth, email and password. Keep **Confirm email** on: the admin is recognised by a confirmed address and is then tied to that account. Authentication, URL Configuration, Site URL must be the website address. The built-in mail sender only reaches members of the Supabase team, so other players need a custom SMTP sender.
 
+**Two-step sign-in:** optional, with any authenticator app (`game.strong()` in migration 0009). Somebody who lost both the phone and the setup key can only be let in from the Supabase dashboard, by removing the factor from that user.
+
+**Page protection:** `index.html` carries a Content-Security-Policy. After changing an inline script or a library version, `npm test` prints the new fingerprint to put there.
+
 **Limits of the free plan:** the database pauses after about a week without use and must be resumed from the dashboard. Live movement is held to six updates a second to stay inside the message allowance.
 
 The same files also run as a claude.ai artifact, using its own services.

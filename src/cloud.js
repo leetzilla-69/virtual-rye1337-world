@@ -7,23 +7,30 @@ const fresh = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => 
 const hex = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 
 /** Links: #join-<world> opens a shared world; #me-<player>-<world> continues as yourself on another device. */
+const LIB_SUM = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV'; // the browser refuses the library if a single byte differs
 export function readKeys(hash = location.hash) {
   const j = /^#join-([a-z0-9]{20,40})$/.exec(hash), m = /^#me-([a-z0-9]{20,40})-([a-z0-9]{20,40})$/.exec(hash); let world = j?.[1] || m?.[2] || get('world'), player = m?.[1] || get('player');
   if (!good(world)) world = fresh(); if (!good(player)) player = fresh(); put('world', world); put('player', player); if (j || m) history.replaceState(null, '', location.pathname + location.search); return { world, player, joined: !!j };
 }
-const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(Error('library blocked')); document.head.append(s); });
+const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.integrity = LIB_SUM; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(Error('library blocked')); document.head.append(s); });
 
 export async function cloud(client) {
   const recovery = /[#&]type=recovery/.test(location.hash), failed = /[#&]error_description=([^&]+)/.exec(location.hash)?.[1]; let { world, player, joined } = readKeys(); if (!client) { await script(LIB); client = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rye1337.auth' } }); }
   // ---- optional email account: signing in brings back that account's player and world ----
-  let account = null; const session = client.auth && (await client.auth.getSession()).data.session;
-  if (session) for (let i = 0; i < 2 && !account; i++) { const { data: a, error } = await client.rpc('aurelia_account', { p_world: world, p_player: player, p_join: joined }); if (error) break; if (a.taken) { player = fresh(); continue; } ({ world, player } = a); put('world', world); put('player', player); account = { email: a.email, admin: a.admin === true }; }
+  let account = null, needCode = false; const session = client.auth && (await client.auth.getSession()).data.session, mfa = client.auth?.mfa;
+  if (session && mfa) try { const { data } = await mfa.getAuthenticatorAssuranceLevel(); needCode = data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2'; } catch { /* the database asks for the code anyway */ }
+  if (session && !needCode) for (let i = 0; i < 2 && !account; i++) { const { data: a, error } = await client.rpc('aurelia_account', { p_world: world, p_player: player, p_join: joined }); if (error) break; if (a.taken) { player = fresh(); continue; } ({ world, player } = a); put('world', world); put('player', player); account = { email: a.email, admin: a.admin === true }; }
   const back = location.origin + location.pathname, act = async f => { try { const { error } = await f(); return error ? error.message || 'That did not work.' : null; } catch { return 'No connection. Try again.'; } };
   const auth = client.auth && {
     signIn: (email, password) => act(() => client.auth.signInWithPassword({ email, password })), // An address that already has an account comes back with no identities, and no email is sent.
     signUp: (email, password) => act(async () => { const r = await client.auth.signUp({ email, password, options: { emailRedirectTo: back, data: { player, world } } }); return !r.error && r.data?.user?.identities?.length === 0 ? { error: { message: 'already registered' } } : r; }),
     forgot: email => act(() => client.auth.resetPasswordForEmail(email, { redirectTo: back })), setPassword: password => act(() => client.auth.updateUser({ password })),
     signOut: async () => { await act(() => client.auth.signOut({ scope: 'local' })); try { for (const k of Object.keys(localStorage)) if (k.startsWith('rye1337.')) localStorage.removeItem(k); } catch { /* nothing stored */ } location.reload(); },
+    // ---- two-step sign-in: a six-digit code from an authenticator app on the phone ----
+    twoStep: async () => { const { data, error } = await mfa.listFactors(); return error ? null : data.totp.some(f => f.status === 'verified'); },
+    enrol: async () => { const { data: l } = await mfa.listFactors(); for (const f of l?.all || []) if (f.status !== 'verified') await mfa.unenroll({ factorId: f.id }); const { data, error } = await mfa.enroll({ factorType: 'totp', issuer: '1337 World', friendlyName: 'Phone code' }); return error ? null : { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri }; },
+    code: (code, id) => act(async () => { if (!id) { const { data, error } = await mfa.listFactors(); if (error) return { error }; id = data.totp.find(f => f.status === 'verified')?.id; } return mfa.challengeAndVerify({ factorId: id, code }); }),
+    twoStepOff: () => act(async () => { const { data, error } = await mfa.listFactors(); if (error) return { error }; for (const f of data.totp) { const r = await mfa.unenroll({ factorId: f.id }); if (r.error) return r; } return client.auth.refreshSession(); }),
     players: async () => { const { data, error } = await client.rpc('aurelia_players'); return error ? null : data; }, block: async (id, on) => { const { data, error } = await client.rpc('aurelia_block', { p_id: id, p_on: on }); if (!error && data) send({ k: 'rec', r: 'home' }); return !error && data === true; },
     /** Money for one player. A game in this town is told at once, the others look every 20 seconds. */
     gift: async (id, n) => { const { data, error } = await client.rpc('aurelia_gift', { p_id: id, p_amount: n }); if (!error && data) send({ k: 'rec', r: 'gift' }); return !error && data === true; },
@@ -61,5 +68,5 @@ export async function cloud(client) {
     code: async () => { try { const a = { p_world: world, p_player: player }; let { data } = await client.rpc('aurelia_code', a); if (!data) { await client.rpc('aurelia_save', { ...a, p_kind: 'clock', p_data: (await load(0)).clock || { offset: 0 } }); ({ data } = await client.rpc('aurelia_code', a)); } return data || null; } catch { return null; } },
     /** Resolves to a problem in words, or reloads the page inside the friend's town. */
     sites: async (what = 'get', site = null) => { const { data, error } = await client.rpc('aurelia_sites', { p_do: what, p_site: site }); return error || !Array.isArray(data) ? null : data; },
-    join: async c => { const { data, error } = await client.rpc('aurelia_join', { p_code: c }); if (error) return 'Too many tries or no connection. Wait a little and try again.'; if (!data) return 'No town has that code. Check it with your friend.'; if (data === world) return 'You are already in this town.'; location.hash = '#join-' + data; location.reload(); return null; }, auth, recovery: recovery && !!session, failed: failed && decodeURIComponent(failed.replace(/\+/g, ' ')), notice: async () => { try { return String((await load(60000)).notice || ''); } catch { return ''; } }, isFull: () => full };
+    join: async c => { const { data, error } = await client.rpc('aurelia_join', { p_code: c }); if (error) return 'Too many tries or no connection. Wait a little and try again.'; if (!data) return 'No town has that code. Check it with your friend.'; if (data === world) return 'You are already in this town.'; location.hash = '#join-' + data; location.reload(); return null; }, auth, needCode, recovery: recovery && !!session, failed: failed && decodeURIComponent(failed.replace(/\+/g, ' ')), notice: async () => { try { return String((await load(60000)).notice || ''); } catch { return ''; } }, isFull: () => full };
 }

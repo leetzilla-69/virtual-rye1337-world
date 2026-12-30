@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0, 30 December 2026
+
+Security check.
+
+- Two-step sign-in: Account, Two-step sign-in. With it on, a password alone opens neither the account nor the admin page, and the database itself refuses.
+- The page only runs its own listed scripts, and outside libraries must match a fingerprint.
+- Every release first scans the repository for keys, passwords and private emails. The admin's address is no longer in the files.
+
 ## 0.19.0, 27 December 2026
 
 - Admins can give money to any player: Phone, Admin, Players, Give money. A player who is in the game gets it within about 20 seconds, anybody else the next time they play. Each gift is paid once.
